@@ -53,5 +53,30 @@ Each run also writes `out/<song>.viewer.html`, a single self-contained page with
 Audio is referenced relatively (`../data/<song>.mp3`); if it can't load, the page offers a file picker.
 Use `--embed-audio` to inline it. Space = play/pause, ←/→ = ±5 s.
 
-The published demo (`docs/index.html`, served by GitHub Pages) is the *Valli d'ombra* viewer
-generated with `--embed-audio`, so it plays without any other files.
+## Web app (runs entirely in the browser)
+
+`docs/` is a static web app, served by GitHub Pages at
+https://xorgol.github.io/music-inspiration-sherlock/. Drop in an audio file and the whole
+analysis runs locally; the audio never leaves the user's machine.
+
+| Step | Browser implementation (`docs/app/js/`) |
+|---|---|
+| Decoding / resampling | Web Audio `OfflineAudioContext` (`index.html`) |
+| Vocal separation | same MDX-Net model via onnxruntime-web, WebGPU or multithreaded WebAssembly (`separate.js`) |
+| STFT / FFT | mixed-radix FFT (radix 2/3/4/5), two real frames per complex FFT (`dsp.js`) |
+| Beats, tempo, chroma, chords, key, rhythm, melody, structure | ports of the Python modules (`features.js`) |
+| Harmonic / melodic matching, loops, null calibration | corpus scan with integer n-gram keys, same scoring (`match.js`) |
+| Orchestration | module Web Worker (`worker.js`); results open in the same viewer template |
+
+Data it loads (built by `python3 scripts/build_web.py` from the Python indexes):
+`docs/data/chords.json` (42k key-relative chord sequences), `docs/data/melodies.json`
+(14k interval sequences), `docs/data/harmony_null.json`, and the 67 MB separation model in
+`docs/models/` (cached by the browser after the first run). `coi-serviceworker.js` makes the page
+cross-origin isolated so WebAssembly can use several threads on GitHub Pages.
+
+Checked against the Python pipeline on *Valli d'ombra*: same tempo and key, 86% beat-level chord
+agreement, and 95% identical pitches where both vocal transcriptions are voiced.
+Useful URL switches for testing: `?ep=wasm` (force CPU), `?ort=<base URL of onnxruntime-web dist>`.
+
+The example analysis (`docs/demo/valli-ombra.html`) is the Python viewer generated with
+`--embed-audio`.
