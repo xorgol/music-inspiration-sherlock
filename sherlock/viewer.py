@@ -63,8 +63,10 @@ def build_data(audio, r):
             "song_chords": r["names"](m["shared"]).split(" – "),
             "roman": r["rn"](m["shared"]).split(" – "),
             "note": f"Shares a {L}-chord passage (key-relative). Their key: {m['key']}.",
+            "midi_chords": [[rt, q, round(ce - cs, 2)] for rt, q, cs, ce in clean[a:a + L]],
         })
 
+    med_chord = round(float(np.median([e - s for _, _, s, e in clean])), 2)
     # --- harmony: distinctive loops (idioms) ------------------------------
     toks_all = [H.DEG[(rt - rel) % 12] + q for rt, q, *_ in clean]
     for k, l in enumerate([l for l in r["loops"] if l["corpus_share"] < 0.005][:4]):
@@ -87,6 +89,7 @@ def build_data(audio, r):
             "title": l["roman"], "who": l["chords"], "source": "ChoCo idiom frequency",
             "share": l["corpus_share"], "count": l["corpus_songs"],
             "ranges": ranges, "examples": l["examples"][:6],
+            "midi_chords": [[(rel + H.DEG.index(tk[:-1])) % 12, tk[-1], med_chord] for tk in loop_toks] * 2,
             "note": f"Cycled {l['count']} times; used by {l['corpus_share']*100:.2f}% of corpus songs.",
         })
 
@@ -106,6 +109,9 @@ def build_data(audio, r):
             "bits": m["bits"], "pct": _pct(m["bits"], null_m),
             "ranges": [[round(song_notes[0].start, 2), round(song_notes[-1].end, 2)]],
             "song_pitches": [n.pitch for n in song_notes],
+            "song_notes": [[round(n.start - song_notes[0].start, 3), round(n.end - n.start, 3), n.pitch]
+                           for n in phr if song_notes[0].start <= n.start <= song_notes[-1].start],
+            "ref_step": round(float(np.median([n.end - n.start for n in song_notes])), 3),
             "ref_pitches": [p + shift for p in corp],
             "shift": shift,
             "note": f"{L + 1} notes with identical intervals (reference transposed {shift:+d} semitones).",
@@ -116,7 +122,7 @@ def build_data(audio, r):
         findings.append({
             "id": f"k{h['label']}", "kind": "hook", "title": f"Recurring phrase {h['label']}",
             "who": f"{len(h['spans'])} occurrences", "source": "self-similarity",
-            "ranges": h["spans"], "song_pitches": h["pitches"],
+            "ranges": h["spans"], "song_pitches": h["pitches"], "song_notes": h["notes"],
             "note": "The vocal line comes back to this phrase; often a chorus or refrain.",
         })
 

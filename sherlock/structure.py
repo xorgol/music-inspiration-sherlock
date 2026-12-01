@@ -73,7 +73,9 @@ def recurring_phrases(phrase_list, interval_fn, thr=0.45, min_occ=2):
         if len(c) >= min_occ:
             out.append({"times": [round(phrase_list[k][0].start, 1) for k in c],
                         "spans": [[round(phrase_list[k][0].start, 2), round(phrase_list[k][-1].end, 2)] for k in c],
-                        "pitches": [n.pitch for n in phrase_list[c[0]]]})
+                        "pitches": [n.pitch for n in phrase_list[c[0]]],
+                        "notes": [[round(n.start - phrase_list[c[0]][0].start, 3), round(n.end - n.start, 3), n.pitch]
+                                  for n in phrase_list[c[0]]]})
     out.sort(key=lambda x: (-len(x["times"]), x["times"][0]))
     for j, c in enumerate(out):
         c["label"] = f"M{j + 1}"

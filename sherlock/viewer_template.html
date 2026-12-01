@@ -14,6 +14,7 @@
 --har:#0d7680;--mel:#b0154e;--hook:#c98f00;--loop:#5a6878;--play:light-dark(#e0451f,#ff7a52)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:22px;margin-bottom:10px}
@@ -77,6 +78,7 @@ ul.ex{margin:6px 0;padding-left:18px}
 <div class="transport">
 <button id="play" aria-label="Play">▶ Play</button>
 <span id="time">0:00 / 0:00</span>
+<button id="synth" aria-pressed="false" title="Play the transcribed notes with a synth during playback">♪ Transcription: off</button>
 <label class="file" id="filelab" hidden>Load the audio file<input type="file" id="file" accept="audio/*"></label>
 <div class="chips" id="chips"></div>
 </div>
@@ -302,14 +304,98 @@ function renderDetail(){
   } else if (f.kind === "hook"){
     h += mini([{label:"The phrase", pitches:f.song_pitches, color:"var(--hook)"}], W);
   }
+  const pb = (which, label) => `<button data-play="${which}" data-label="${label}" aria-pressed="false">${label}</button>`;
+  let btns = f.kind === "melody" ? pb("song", "▶ This song") + pb("ref", "▶ Reference") + pb("both", "▶ One after the other")
+           : f.kind === "hook" ? pb("song", "▶ Phrase")
+           : pb("chords", f.kind === "loop" ? "▶ Loop (twice)" : "▶ Shared chords");
+  btns += `<button data-mid="${f.kind === "melody" ? "both" : "x"}">⤓ MIDI file</button>`;
+  h += `<div class="lab">Listen (MIDI)</div><div class="jumps">${btns}</div>`;
   h += `<div class="lab">Where in the song</div><div class="jumps">${f.ranges.slice(0,12).map(([a,e],i)=>`<button data-j="${i}">${fmt(a)}–${fmt(e)}</button>`).join("")}</div>`;
   el.innerHTML = h;
 }
 function select(id){
+  if (playingBtn){ hush(); clearTimeout(seqTimer); playingBtn = null; }
   sel = D.findings.find(f => f.id === id) || null;
   if (sel){ seekView(sel.ranges[0][0] - 1); setT(sel.ranges[0][0]); }
   renderList(); renderDetail(); drawAll();
   if (sel && innerWidth < 900) $("detail").scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+}
+
+
+/* ---------- synth (Web Audio) & MIDI export ---------- */
+let AC = null, master = null, voices = [];
+function ac(){
+  if (!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .6;
+    const comp = AC.createDynamicsCompressor(); master.connect(comp); comp.connect(AC.destination); }
+  if (AC.state === "suspended") AC.resume();
+  return AC;
+}
+const hz = m => 440 * 2 ** ((m - 69) / 12);
+function tone(m, when, dur, vel = .22){
+  const c = ac(), o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), g2 = c.createGain();
+  o.type = "triangle"; o2.type = "sine"; o.frequency.value = hz(m); o2.frequency.value = hz(m) * 2; g2.gain.value = .2;
+  f.type = "lowpass"; f.frequency.value = Math.min(7000, hz(m) * 7);
+  o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(master);
+  const a = Math.max(c.currentTime, when), r = Math.max(.06, dur);
+  g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(vel, a + .012);
+  g.gain.exponentialRampToValueAtTime(vel * .5, a + Math.min(.3, r)); g.gain.setValueAtTime(vel * .5, a + r);
+  g.gain.exponentialRampToValueAtTime(.0001, a + r + .2);
+  o.start(a); o2.start(a); o.stop(a + r + .25); o2.stop(a + r + .25);
+  voices.push({g, o, o2, end: a + r + .25});
+  voices = voices.filter(v => v.end > c.currentTime);
+}
+function hush(){
+  if (!AC) return;
+  for (const v of voices){ try { v.g.gain.cancelScheduledValues(0); v.g.gain.setTargetAtTime(0, AC.currentTime, .015); v.o.stop(AC.currentTime + .1); v.o2.stop(AC.currentTime + .1); } catch(e){} }
+  voices = [];
+}
+function voicing(root, q){
+  const third = q === "m" ? 3 : q === "d" ? 3 : 4, fifth = q === "d" ? 6 : 7;
+  return [36 + root + (root < 5 ? 12 : 0), 57 + ((root - 9 + 12) % 12), 57 + ((root - 9 + 12) % 12) + third, 57 + ((root - 9 + 12) % 12) + fifth];
+}
+// event lists: [time, duration, midi, velocity]
+const evNotes = ns => ns.map(([a, d, m]) => [a, Math.max(.08, d), m, .24]);
+const evRef = (ps, step) => ps.map((m, i) => [i * step, step * .9, m, .24]);
+const evChords = cs => { let t = 0, out = []; for (const [r, q, d] of cs){ voicing(r, q).forEach((m, k) => out.push([t, d * .95, m, k ? .1 : .16])); t += d; } return out; };
+function seqFor(f, which){
+  if (f.kind === "melody"){
+    const song = evNotes(f.song_notes), ref = evRef(f.ref_pitches, f.ref_step);
+    if (which === "song") return song;
+    if (which === "ref") return ref;
+    const gap = Math.max(...song.map(e => e[0] + e[1])) + .8;
+    return song.concat(ref.map(e => [e[0] + gap, e[1], e[2], e[3]]));
+  }
+  if (f.kind === "hook") return evNotes(f.song_notes);
+  return evChords(f.midi_chords);
+}
+let playingBtn = null, seqTimer = null;
+function playSeq(events, btn){
+  au.pause(); hush(); clearTimeout(seqTimer);
+  if (playingBtn){ playingBtn.textContent = playingBtn.dataset.label; playingBtn.setAttribute("aria-pressed", "false"); }
+  if (playingBtn === btn){ playingBtn = null; return; }
+  const c = ac(), t0 = c.currentTime + .08;
+  for (const [a, d, m, v] of events) tone(m, t0 + a, d, v);
+  const end = Math.max(...events.map(e => e[0] + e[1])) + .3;
+  playingBtn = btn; btn.textContent = "■ Stop"; btn.setAttribute("aria-pressed", "true");
+  seqTimer = setTimeout(() => { if (playingBtn === btn){ btn.textContent = btn.dataset.label; btn.setAttribute("aria-pressed", "false"); playingBtn = null; } }, end * 1000);
+}
+function midiFile(events){
+  const TPS = 960;                            // 480 ticks per beat at 120 BPM
+  const vl = n => { const b = [n & 127]; while (n >>= 7) b.unshift((n & 127) | 128); return b; };
+  const evs = [];
+  for (const [a, d, m, v] of events){ const on = Math.round(a * TPS), off = Math.round((a + d) * TPS);
+    evs.push([on, 1, m, Math.min(127, Math.round(v * 400))], [off, 0, m, 0]); }
+  evs.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  let trk = [0, 0xFF, 0x51, 3, 0x07, 0xA1, 0x20, 0, 0xC0, 0], last = 0;   // tempo 120, program 0
+  for (const [t, on, m, v] of evs){ trk.push(...vl(t - last), on ? 0x90 : 0x80, m, v); last = t; }
+  trk.push(0, 0xFF, 0x2F, 0);
+  const len = trk.length;
+  return new Uint8Array([0x4D,0x54,0x68,0x64,0,0,0,6,0,0,0,1,0x01,0xE0, 0x4D,0x54,0x72,0x6B,(len>>>24)&255,(len>>>16)&255,(len>>>8)&255,len&255, ...trk]);
+}
+function downloadMidi(events, name){
+  const url = URL.createObjectURL(new Blob([midiFile(events)], {type: "audio/midi"}));
+  const a = document.createElement("a"); a.href = url; a.download = name.replace(/[^\w.-]+/g, "_") + ".mid";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
 /* ---------- time / audio ---------- */
@@ -325,13 +411,30 @@ $("play").addEventListener("click", async () => {
   if (!hasAudio){ $("filelab").hidden = false; $("file").click(); return; }
   if (au.paused){ au.currentTime = t; try { await au.play(); } catch(e){} } else au.pause();
 });
-au.addEventListener("play", () => { $("play").textContent = "❚❚ Pause"; follow = true; loop(); });
-au.addEventListener("pause", () => { $("play").textContent = "▶ Play"; });
+let synthMode = 0, schedT = 0;            // 0 off, 1 melody, 2 melody + chords
+const SYN = ["♪ Transcription: off", "♪ Transcription: melody", "♪ Transcription: melody + chords"];
+$("synth").addEventListener("click", () => { synthMode = (synthMode + 1) % 3; $("synth").textContent = SYN[synthMode];
+  $("synth").setAttribute("aria-pressed", synthMode > 0); hush(); schedT = au.currentTime; if (synthMode) ac(); });
+function schedule(){
+  if (!synthMode || au.paused) return;
+  const now = au.currentTime, ahead = now + .3, c = ac();
+  if (schedT > ahead || now - schedT > 1) schedT = now;          // after a seek
+  for (const [a, e, m] of D.notes) if (a >= schedT && a < ahead) tone(m, c.currentTime + (a - now), e - a, .2);
+  if (synthMode === 2) for (const [a, e, lab] of D.chords) if (a >= schedT && a < ahead){
+    const root = PITCH_PC[lab.replace(/m$/, "")]; voicing(root, lab.endsWith("m") ? "m" : "M").forEach((m, k) => tone(m, c.currentTime + (a - now), e - a, k ? .07 : .11));
+  }
+  schedT = ahead;
+}
+const PITCH_PC = {C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11};
+au.addEventListener("play", () => { $("play").textContent = "❚❚ Pause"; follow = true; schedT = au.currentTime;
+  if (playingBtn){ hush(); clearTimeout(seqTimer); playingBtn.textContent = playingBtn.dataset.label; playingBtn = null; } loop(); });
+au.addEventListener("pause", () => { $("play").textContent = "▶ Play"; hush(); });
+au.addEventListener("seeked", () => { hush(); schedT = au.currentTime; });
 function loop(){
   if (au.paused) return;
   t = au.currentTime; $("time").textContent = `${fmt(t)} / ${fmt(dur)}`;
   if (follow && (t > view0 + win*0.8 || t < view0)) seekView(t - win*0.15);
-  drawAll(); requestAnimationFrame(loop);
+  schedule(); drawAll(); requestAnimationFrame(loop);
 }
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT") return;
@@ -363,7 +466,10 @@ sb.addEventListener("pointerup", e => {
 $("zin").addEventListener("click", () => { win = Math.max(4, win/1.5); seekView(t - win*.3); drawAll(); });
 $("zout").addEventListener("click", () => { win = Math.min(dur, win*1.5); seekView(t - win*.3); drawAll(); });
 $("list").addEventListener("click", e => { const b = e.target.closest(".row"); if (b) select(b.dataset.id); });
-$("detail").addEventListener("click", e => { const b = e.target.closest("[data-j]"); if (b && sel){ const [a] = sel.ranges[+b.dataset.j]; setT(a); seekView(a - 1); drawAll(); } });
+$("detail").addEventListener("click", e => {
+  const p = e.target.closest("[data-play]"); if (p && sel){ playSeq(seqFor(sel, p.dataset.play), p); return; }
+  const d = e.target.closest("[data-mid]"); if (d && sel){ downloadMidi(seqFor(sel, d.dataset.mid), `${M.title}-${sel.kind}-${sel.title}`); return; }
+  const b = e.target.closest("[data-j]"); if (b && sel){ const [a] = sel.ranges[+b.dataset.j]; setT(a); seekView(a - 1); drawAll(); } });
 
 /* ---------- header ---------- */
 $("h1").textContent = `Inspiration map — ${M.title}`;
@@ -373,6 +479,7 @@ $("chips").addEventListener("click", e => { const b = e.target.closest(".chip");
 $("fine").textContent = `How to read this: "bits" measure how unusual the shared passage is under a model of the whole corpus; the percentile compares that with random excerpts used as fake queries. Below the 95th percentile, a match means shared vocabulary, not borrowing. Notes come from an automatic transcription of the separated vocal stem, and chords from an automatic recogniser.`;
 $("time").textContent = `0:00 / ${fmt(dur)}`;
 renderList();
+window.sherlock = {data: D, midiFile, seqFor};     // handy from the browser console
 const ro = new ResizeObserver(() => drawAll()); ro.observe(sb); ro.observe(ov);
 document.fonts && document.fonts.ready.then(drawAll);
 drawAll();
