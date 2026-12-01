@@ -8,4 +8,3 @@ out/*.pkl
 out/*.png
 corpora/
 models/
-.sync.tgz
