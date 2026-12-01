@@ -34,7 +34,7 @@ button:focus-visible,.file:focus-within{outline:3px solid var(--play);outline-of
 .sheet{background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
 #ov{position:relative;height:96px;cursor:pointer;border-bottom:1px solid var(--rule);touch-action:none}
 #ov canvas{position:absolute;inset:0;width:100%;height:100%}
-#staffbox{position:relative;height:300px;cursor:grab;touch-action:pan-y}
+#staffbox{position:relative;height:316px;cursor:grab;touch-action:pan-y}
 #staffbox.drag{cursor:grabbing}
 #staff{position:absolute;inset:0;width:100%;height:100%}
 .zoom{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}
@@ -187,17 +187,47 @@ const KIND_VAR = {harmony:"--har",loop:"--loop",melody:"--mel",hook:"--hook"};
 
 /* ---------- main staff ---------- */
 const svg = $("staff"), sb = $("staffbox");
+const mctx = document.createElement("canvas").getContext("2d");
+const measure = txt => { mctx.font = "600 12px Inter, system-ui, sans-serif"; return mctx.measureText(txt).width; };
 function drawStaff(){
-  const W = sb.clientWidth, H = sb.clientHeight, G = geo(70), X0 = 64 + Math.abs(ks)*9;
+  const W = sb.clientWidth, H = sb.clientHeight, G = geo(84), X0 = 64 + Math.abs(ks)*9;
   const px = (W - X0 - 10) / win, X = s => X0 + (s - view0)*px;
   let s = "";
-  // highlights
+  // highlights: group findings that share a span, then stack labels in lanes
+  const groups = new Map();
   for (const f of D.findings) if (show[f.kind]) for (const [a,e] of f.ranges){
     if (e < view0 || a > view0 + win) continue;
-    const xa = Math.max(X0, X(a)), xe = Math.min(W, X(e)), on = sel && sel.id === f.id;
-    s += `<rect x="${xa}" y="22" width="${Math.max(2,xe-xa)}" height="${H-46}" fill="var(${KIND_VAR[f.kind]})" opacity="${on?.22:.09}"/>`;
-    s += `<rect x="${xa}" y="22" width="${Math.max(2,xe-xa)}" height="4" fill="var(${KIND_VAR[f.kind]})" opacity="${on?1:.6}"/>`;
-    if (xe - xa > 70) s += `<text x="${xa+4}" y="18" font-size="12" font-weight="600" fill="var(${KIND_VAR[f.kind]})">${esc(f.kind==="loop"?f.title:f.title).slice(0, Math.floor((xe-xa)/7))}</text>`;
+    const key = `${f.kind}|${a.toFixed(1)}|${e.toFixed(1)}`;
+    if (!groups.has(key)) groups.set(key, {kind:f.kind, a, e, fs:[]});
+    groups.get(key).fs.push(f);
+  }
+  const bands = [...groups.values()].sort((p,q) => p.a - q.a || (q.e - q.a) - (p.e - p.a));
+  const laneEnd = [], LANES = 3, LH = 14;
+  for (const b of bands){
+    b.xa = Math.max(X0, X(b.a)); b.xe = Math.min(W, X(b.e));
+    b.on = sel && b.fs.includes(sel);
+    const names = b.fs.map(f => f.title);
+    if (b.on) names.unshift(...names.splice(names.indexOf(sel.title), 1));
+    b.label = names.length > 1 ? `${names[0]} +${names.length - 1}` : names[0];
+    let lane = laneEnd.findIndex(x => x < b.xa - 6);
+    if (lane < 0) lane = laneEnd.length < LANES ? laneEnd.length : -1;
+    b.lane = lane;
+    const tw = measure(b.label);
+    if (lane >= 0) laneEnd[lane] = Math.max(b.xe, b.xa + Math.min(tw, Math.max(0, b.xe - b.xa - 6)) + 6);
+  }
+  const top = 8 + LANES*LH;
+  for (const b of bands){
+    const c = `var(${KIND_VAR[b.kind]})`, w = Math.max(2, b.xe - b.xa);
+    s += `<rect x="${b.xa}" y="${top}" width="${w}" height="${H-top-24}" fill="${c}" opacity="${b.on?.22:.09}"/>`;
+    if (b.lane < 0) continue;
+    const y = 8 + b.lane*LH;
+    s += `<rect x="${b.xa}" y="${y+LH-4}" width="${w}" height="3" fill="${c}" opacity="${b.on?1:.6}"/>`;
+    const room = b.xe - b.xa - 6;
+    if (room > 24){
+      let lab = b.label;
+      while (lab.length > 2 && measure(lab) > room) lab = lab.slice(0, -2) + "…";
+      s += `<text x="${b.xa+3}" y="${y+LH-6}" font-size="12" font-weight="600" fill="${c}">${esc(lab)}</text>`;
+    }
   }
   s += staffBase(W, G, X0);
   // time ticks
@@ -220,7 +250,7 @@ function drawStaff(){
     const col = inSel ? `var(${KIND_VAR[sel.kind]})` : "var(--ink)";
     s += head(m, X(a), G, col, (e-a)*px);
   }
-  s += `<line x1="${X(t)}" x2="${X(t)}" y1="22" y2="${H-24}" stroke="var(--play)" stroke-width="2"/>`;
+  s += `<line x1="${X(t)}" x2="${X(t)}" y1="8" y2="${H-24}" stroke="var(--play)" stroke-width="2"/>`;
   svg.innerHTML = s;
 }
 
