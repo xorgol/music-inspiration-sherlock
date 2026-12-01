@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sherlock · __TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a musicologist's working copy — precise, quiet, evidence before claims
+   IDEA: an engraved score with coloured-highlighter annotations, read against the waveform
+   PICTURE: full-width overview waveform + a grand staff that scrolls with playback, highlights behind the notes
+   COLOUR and TYPE: paper white / night ink; teal = harmony, claret = melody, ochre = recurring phrase, slate = idiom; Inter Tight + Inter, Noto Music for clefs
+   LAYOUT: header line, transport, overview, staff, then findings list beside a comparison panel */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#121416);--paper:light-dark(#ffffff,#1a1d20);--ink:light-dark(#17181a,#e9e9e6);--mute:light-dark(#62656b,#9a9ea4);--rule:light-dark(#d9d9d4,#33373c);
+--har:#0d7680;--mel:#b0154e;--hook:#c98f00;--loop:#5a6878;--play:light-dark(#e0451f,#ff7a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:22px;margin-bottom:10px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.meta{color:var(--mute);margin:8px 0 0}
+.meta b{color:var(--ink);font-weight:600}
+.transport{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 12px}
+button,.file{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,.file:focus-within{outline:3px solid var(--play);outline-offset:2px}
+#play{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:104px;justify-content:center}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+#time{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.chip{min-height:36px;padding:0 12px;font-size:14px}
+.chip i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.chip[aria-pressed=false]{opacity:.45}
+.sheet{background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+#ov{position:relative;height:96px;cursor:pointer;border-bottom:1px solid var(--rule);touch-action:none}
+#ov canvas{position:absolute;inset:0;width:100%;height:100%}
+#staffbox{position:relative;height:300px;cursor:grab;touch-action:pan-y}
+#staffbox.drag{cursor:grabbing}
+#staff{position:absolute;inset:0;width:100%;height:100%}
+.zoom{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}
+.zoom button{min-height:34px;min-width:34px;padding:0;justify-content:center;font-size:18px}
+.music{font-family:"Noto Music","Bravura","Segoe UI Symbol",serif}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;margin-top:28px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.chips{margin-left:0}}
+.list{display:flex;flex-direction:column;gap:2px}
+.grp{font:600 13px Inter;color:var(--mute);margin:16px 0 4px;display:flex;align-items:center;gap:8px}
+.grp:first-child{margin-top:0}
+.grp i{width:10px;height:10px;border-radius:2px}
+.row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px;align-items:center;padding:9px 12px;border-radius:8px;cursor:pointer;border-left:4px solid transparent}
+.row:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.row:focus-visible{outline:3px solid var(--play)}
+.row[aria-selected=true]{background:color-mix(in srgb,var(--k) 12%,transparent);border-left-color:var(--k)}
+.row .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .w{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meter{height:6px;border-radius:3px;background:var(--rule);position:relative}
+.meter span{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--k)}
+.meter+small{display:block;font-size:12px;color:var(--mute);text-align:right;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#detail{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:20px;align-self:start;position:sticky;top:16px}
+#detail .k{display:inline-block;font:600 13px Inter;color:#fff;background:var(--k);border-radius:4px;padding:2px 8px}
+#detail h3{font:700 24px/1.15 "Inter Tight",Inter;margin:10px 0 2px}
+#detail p{margin:8px 0}
+.lab{font:600 13px Inter;color:var(--mute);margin:14px 0 2px}
+.mini{width:100%;height:auto;aspect-ratio:560/190;display:block}
+.chords{display:flex;flex-wrap:wrap;gap:6px}
+.chords span{border:1px solid var(--rule);border-radius:6px;padding:3px 9px;font-weight:600;font-variant-numeric:tabular-nums}
+.chords span small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.jumps{display:flex;flex-wrap:wrap;gap:6px}
+.jumps button{min-height:34px;font-size:14px;padding:0 10px}
+ul.ex{margin:6px 0;padding-left:18px}
+.fine{font-size:14px;color:var(--mute);max-width:75ch}
+.empty{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body>
+<header class="band"><div class="wrap">
+<h1 id="h1">Inspiration map</h1>
+<p class="meta" id="meta"></p>
+<div class="transport">
+<button id="play" aria-label="Play">▶ Play</button>
+<span id="time">0:00 / 0:00</span>
+<label class="file" id="filelab" hidden>Load the audio file<input type="file" id="file" accept="audio/*"></label>
+<div class="chips" id="chips"></div>
+</div>
+<div class="sheet">
+<div id="ov" role="slider" tabindex="0" aria-label="Song position"><canvas id="ovc"></canvas></div>
+<div id="staffbox"><svg id="staff" aria-label="Transcribed vocal line on a grand staff"></svg>
+<div class="zoom"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></div></div>
+</div>
+<div class="cols">
+<section><h2>Findings</h2><div class="list" id="list"></div></section>
+<aside id="detail" aria-live="polite"><p class="empty">Pick a finding to compare it with its source.</p></aside>
+</div>
+<p class="fine" id="fine"></p>
+</div></header>
+<audio id="audio" preload="metadata"></audio>
+<script>
+{
+const D = __DATA__;
+const AUDIO_SRC = __AUDIO_SRC__;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
+const KIND = {harmony:{c:"var(--har)",n:"Harmonic relatives"},loop:{c:"var(--loop)",n:"Less common chord loops"},melody:{c:"var(--mel)",n:"Melodic relatives"},hook:{c:"var(--hook)",n:"Recurring phrases"}};
+const M = D.meta, dur = M.duration;
+const show = {harmony:true,loop:false,melody:true,hook:true};
+let sel = null, t = 0, win = Math.max(5, Math.min(14, innerWidth/90)), view0 = 0, follow = true;
+
+/* ---------- spelling & staff geometry ---------- */
+const FIFTHS = {0:0,7:1,2:2,9:3,4:4,11:5,6:6,5:-1,10:-2,3:-3,8:-4,1:-5};
+const ks = FIFTHS[M.rel_major] ?? 0;
+const SHARP_ORDER = "FCGDAEB", FLAT_ORDER = "BEADGCF";
+const sigAlt = {};
+if (ks > 0) for (const L of SHARP_ORDER.slice(0, ks)) sigAlt[L] = 1;
+if (ks < 0) for (const L of FLAT_ORDER.slice(0, -ks)) sigAlt[L] = -1;
+const LET = "CDEFGAB";
+const SP_FLAT = [["C",0],["D",-1],["D",0],["E",-1],["E",0],["F",0],["G",-1],["G",0],["A",-1],["A",0],["B",-1],["B",0]];
+const SP_SHARP = [["C",0],["C",1],["D",0],["D",1],["E",0],["F",0],["F",1],["G",0],["G",1],["A",0],["A",1],["B",0]];
+function spell(m){
+  const [L,a] = (ks < 0 ? SP_FLAT : SP_SHARP)[m % 12];
+  const oct = Math.floor(m/12) - 1;
+  const d = oct*7 + LET.indexOf(L);
+  const want = sigAlt[L] || 0;
+  const acc = a === want ? "" : (a === 1 ? "♯" : a === -1 ? "♭" : "♮");
+  return {d, acc};
+}
+const HS = 5;                       // half a staff space
+function geo(top){ return {tTop: top, tBot: top + 8*HS, bTop: top + 8*HS + 60, bBot: top + 16*HS + 60}; }
+function yOf(m, G){
+  const {d} = spell(m);
+  return m >= 60 ? G.tBot - (d - 30)*HS : G.bTop - (d - 26)*HS;
+}
+function ledgers(m, x, w, G){
+  const {d} = spell(m); let s = "";
+  const line = y => s += `<line x1="${x-w}" x2="${x+w}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="1"/>`;
+  if (m >= 60){ for (let k=28;k>=d;k-=2) line(G.tBot-(k-30)*HS); for (let k=40;k<=d;k+=2) line(G.tBot-(k-30)*HS); }
+  else { for (let k=28;k<=d;k+=2) line(G.bTop-(k-26)*HS); for (let k=16;k>=d;k-=2) line(G.bTop-(k-26)*HS); }
+  return s;
+}
+function staffBase(W, G, x0){
+  let s = "";
+  for (let i=0;i<5;i++){ s += `<line x1="0" x2="${W}" y1="${G.tTop+i*2*HS}" y2="${G.tTop+i*2*HS}" stroke="var(--rule)"/>`;
+                         s += `<line x1="0" x2="${W}" y1="${G.bTop+i*2*HS}" y2="${G.bTop+i*2*HS}" stroke="var(--rule)"/>`; }
+  s += `<text class="music" x="4" y="${G.tBot-2*HS+1}" font-size="44" fill="var(--ink)">𝄞</text>`;
+  s += `<text class="music" x="6" y="${G.bTop+2*HS+1}" font-size="36" fill="var(--ink)">𝄢</text>`;
+  // key signature
+  const tre = {F:38,C:35,G:39,D:36,A:33,E:37,B:34}, flt = {B:34,E:37,A:33,D:36,G:32,C:35,F:31};
+  const order = ks > 0 ? SHARP_ORDER.slice(0,ks) : FLAT_ORDER.slice(0,-ks);
+  [...order].forEach((L,i) => {
+    const dT = (ks>0?tre:flt)[L], dB = dT - 14;
+    const g = ks > 0 ? "♯" : "♭";
+    s += `<text class="music" x="${x0-26+i*9}" y="${G.tBot-(dT-30)*HS+4}" font-size="17" fill="var(--ink)">${g}</text>`;
+    s += `<text class="music" x="${x0-26+i*9}" y="${G.bTop-(dB-26)*HS+4}" font-size="17" fill="var(--ink)">${g}</text>`;
+  });
+  return s;
+}
+function head(m, x, G, color, len){
+  const y = yOf(m, G), {acc} = spell(m);
+  let s = ledgers(m, x, 9, G);
+  if (len > 0) s += `<rect x="${x}" y="${y-1.5}" width="${len}" height="3" rx="1.5" fill="${color}" opacity=".35"/>`;
+  s += `<ellipse cx="${x}" cy="${y}" rx="6" ry="4.4" transform="rotate(-20 ${x} ${y})" fill="${color}"/>`;
+  if (acc) s += `<text class="music" x="${x-17}" y="${y+5}" font-size="15" fill="${color}">${acc}</text>`;
+  return s;
+}
+
+/* ---------- overview waveform ---------- */
+const ovc = $("ovc"), ov = $("ov");
+const probe = document.createElement("span"); probe.hidden = true; document.body.appendChild(probe);
+function drawOv(){
+  const r = ov.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  ovc.width = r.width*dpr; ovc.height = r.height*dpr;
+  const c = ovc.getContext("2d"); c.scale(dpr,dpr);
+  const W = r.width, H = r.height, mid = H*0.58, amp = H*0.38;
+  const col = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+  // sections strip
+  for (const b of D.blocks){ c.fillStyle = b.kind === "vocal" ? col("--rule") : "transparent"; c.fillRect(b.start/dur*W, 0, (b.end-b.start)/dur*W, 6); }
+  for (const f of D.findings) if (show[f.kind]) for (const [a,e] of f.ranges){
+    c.globalAlpha = sel && sel.id === f.id ? .55 : .16; c.fillStyle = col(KIND_VAR[f.kind]);
+    c.fillRect(a/dur*W, 8, Math.max(2,(e-a)/dur*W), H-8);
+  }
+  c.globalAlpha = 1;
+  const P = D.peaks, n = P.length; c.fillStyle = col("--ink");
+  for (let x=0;x<W;x++){ const p = P[Math.min(n-1, Math.floor(x/W*n))]; c.fillRect(x, mid - p[1]*amp, 1, Math.max(1,(p[1]-p[0])*amp)); }
+  // view window + playhead
+  c.strokeStyle = col("--mute"); c.lineWidth = 1; c.strokeRect(view0/dur*W+.5, 8.5, win/dur*W, H-9);
+  c.fillStyle = col("--play"); c.fillRect(t/dur*W-1, 0, 2, H);
+}
+const KIND_VAR = {harmony:"--har",loop:"--loop",melody:"--mel",hook:"--hook"};
+
+/* ---------- main staff ---------- */
+const svg = $("staff"), sb = $("staffbox");
+function drawStaff(){
+  const W = sb.clientWidth, H = sb.clientHeight, G = geo(70), X0 = 64 + Math.abs(ks)*9;
+  const px = (W - X0 - 10) / win, X = s => X0 + (s - view0)*px;
+  let s = "";
+  // highlights
+  for (const f of D.findings) if (show[f.kind]) for (const [a,e] of f.ranges){
+    if (e < view0 || a > view0 + win) continue;
+    const xa = Math.max(X0, X(a)), xe = Math.min(W, X(e)), on = sel && sel.id === f.id;
+    s += `<rect x="${xa}" y="22" width="${Math.max(2,xe-xa)}" height="${H-46}" fill="var(${KIND_VAR[f.kind]})" opacity="${on?.22:.09}"/>`;
+    s += `<rect x="${xa}" y="22" width="${Math.max(2,xe-xa)}" height="4" fill="var(${KIND_VAR[f.kind]})" opacity="${on?1:.6}"/>`;
+    if (xe - xa > 70) s += `<text x="${xa+4}" y="18" font-size="12" font-weight="600" fill="var(${KIND_VAR[f.kind]})">${esc(f.kind==="loop"?f.title:f.title).slice(0, Math.floor((xe-xa)/7))}</text>`;
+  }
+  s += staffBase(W, G, X0);
+  // time ticks
+  const step = win > 30 ? 10 : win > 12 ? 5 : 2;
+  for (let k = Math.ceil(view0/step)*step; k < view0+win; k += step){
+    s += `<line x1="${X(k)}" x2="${X(k)}" y1="${H-22}" y2="${H-16}" stroke="var(--mute)"/><text x="${X(k)}" y="${H-4}" font-size="12" text-anchor="middle" fill="var(--mute)">${fmt(k)}</text>`;
+  }
+  // chord symbols
+  for (const [a,e,lab] of D.chords){
+    if (e < view0 || a > view0+win) continue;
+    const xa = X(Math.max(a, view0));
+    s += `<text x="${Math.max(X0,xa)+2}" y="${G.tTop-14}" font-size="13" font-weight="600" fill="var(--ink)">${esc(lab)}</text>`;
+    if (a >= view0) s += `<line x1="${xa}" x2="${xa}" y1="${G.tTop-26}" y2="${G.tTop-10}" stroke="var(--rule)"/>`;
+  }
+  // notes
+  const hiRanges = sel ? sel.ranges : [];
+  for (const [a,e,m] of D.notes){
+    if (e < view0 || a > view0+win) continue;
+    const inSel = hiRanges.some(([p,q]) => a >= p - .05 && a <= q);
+    const col = inSel ? `var(${KIND_VAR[sel.kind]})` : "var(--ink)";
+    s += head(m, X(a), G, col, (e-a)*px);
+  }
+  s += `<line x1="${X(t)}" x2="${X(t)}" y1="22" y2="${H-24}" stroke="var(--play)" stroke-width="2"/>`;
+  svg.innerHTML = s;
+}
+
+/* ---------- findings list & detail ---------- */
+function strength(f){
+  if (f.kind === "harmony" || f.kind === "melody"){
+    const p = f.pct, chance = p < (f.kind === "harmony" ? 95 : 99.5);
+    return `<div class="meter"><span style="width:${p}%;${chance?"opacity:.45":""}"></span></div><small>${f.bits} bits · ${p}th pct${chance?" · chance level":""}</small>`;
+  }
+  if (f.kind === "loop") return `<div class="meter"><span style="width:${Math.min(100, f.share*100/0.5*100)}%"></span></div><small>${(f.share*100).toFixed(2)}% of songs</small>`;
+  return `<div class="meter"><span style="width:${Math.min(100,f.ranges.length*25)}%"></span></div><small>${f.ranges.length}× in song</small>`;
+}
+function renderList(){
+  let h = "";
+  for (const k of ["harmony","melody","hook","loop"]){
+    const fs = D.findings.filter(f => f.kind === k);
+    if (!fs.length) continue;
+    h += `<div class="grp"><i style="background:${KIND[k].c}"></i>${KIND[k].n}</div>`;
+    h += fs.map(f => `<button class="row" role="option" data-id="${esc(f.id)}" aria-selected="${sel&&sel.id===f.id}" style="--k:${KIND[k].c}">
+      <span><div class="t">${esc(f.title)}</div><div class="w">${esc(f.who)}${f.who?" · ":""}${fmt(f.ranges[0]?.[0]??0)}</div></span><span>${strength(f)}</span></button>`).join("");
+  }
+  $("list").innerHTML = h;
+}
+function mini(rows, W){
+  // rows: [{label, pitches, color}] drawn as two systems side by side horizontally aligned
+  const G = geo(30), X0 = 54 + Math.abs(ks)*9, n = Math.max(...rows.map(r => r.pitches.length));
+  const gap = (W - X0 - 16) / Math.max(1, n);
+  return rows.map(r => {
+    let s = staffBase(W, G, X0);
+    r.pitches.forEach((m, i) => s += head(m, X0 + gap*(i+.5), G, r.color, 0));
+    return `<div class="lab">${esc(r.label)}</div><svg class="mini" viewBox="0 0 ${W} 190" preserveAspectRatio="xMinYMid meet">${s}</svg>`;
+  }).join("");
+}
+function renderDetail(){
+  const el = $("detail");
+  if (!sel){ el.innerHTML = `<p class="empty">Pick a finding to compare it with its source.</p>`; return; }
+  const f = sel, c = KIND[f.kind].c, W = 560;
+  let h = `<span class="k" style="--k:${c}">${KIND[f.kind].n.replace(/s$/,"")}</span><h3>${esc(f.title)}</h3>
+    <div class="w" style="color:var(--mute)">${esc(f.who)}${f.who?" · ":""}${esc(f.source)}</div><p>${esc(f.note)}</p>`;
+  if (f.kind === "melody"){
+    h += mini([{label:`This song, ${fmt(f.ranges[0][0])}`, pitches:f.song_pitches, color:"var(--mel)"},
+               {label:`${f.title} (transposed ${f.shift>0?"+":""}${f.shift} semitones)`, pitches:f.ref_pitches, color:"var(--ink)"}], W);
+    h += `<p class="fine">Repeated notes are merged. Only pitch intervals are compared, not rhythm. Control phrases (the same notes inverted, reversed or shuffled) reach ${M.null_m[1]} bits at the 99th percentile.</p>`;
+  } else if (f.kind === "harmony"){
+    h += `<div class="lab">Shared passage</div><div class="chords">${f.song_chords.map((x,i)=>`<span>${esc(x)}<small>${esc(f.roman[i])}</small></span>`).join("")}</div>
+      <p class="fine">Shown in this song's key. Random excerpts from the corpus score ${M.null_h[0]} bits at the median and ${M.null_h[1]} at the 95th percentile, so ${f.pct >= 95 ? "this one stands out." : "this is shared vocabulary rather than a specific borrowing."}</p>`;
+  } else if (f.kind === "loop"){
+    h += `<div class="lab">Also cycled by</div><ul class="ex">${f.examples.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  } else if (f.kind === "hook"){
+    h += mini([{label:"The phrase", pitches:f.song_pitches, color:"var(--hook)"}], W);
+  }
+  h += `<div class="lab">Where in the song</div><div class="jumps">${f.ranges.slice(0,12).map(([a,e],i)=>`<button data-j="${i}">${fmt(a)}–${fmt(e)}</button>`).join("")}</div>`;
+  el.innerHTML = h;
+}
+function select(id){
+  sel = D.findings.find(f => f.id === id) || null;
+  if (sel){ seekView(sel.ranges[0][0] - 1); setT(sel.ranges[0][0]); }
+  renderList(); renderDetail(); drawAll();
+  if (sel && innerWidth < 900) $("detail").scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+}
+
+/* ---------- time / audio ---------- */
+const au = $("audio"); let hasAudio = false;
+function setT(x){ t = Math.max(0, Math.min(dur, x)); if (hasAudio) au.currentTime = t; $("time").textContent = `${fmt(t)} / ${fmt(dur)}`; }
+function seekView(x){ view0 = Math.max(0, Math.min(dur - win, x)); }
+function drawAll(){ drawOv(); drawStaff(); }
+au.addEventListener("loadedmetadata", () => { hasAudio = true; $("filelab").hidden = true; });
+au.addEventListener("error", () => { hasAudio = false; $("filelab").hidden = false; });
+try { au.src = AUDIO_SRC; } catch(e) { $("filelab").hidden = false; }
+$("file").addEventListener("change", e => { const f = e.target.files[0]; if (f){ au.src = URL.createObjectURL(f); } });
+$("play").addEventListener("click", async () => {
+  if (!hasAudio){ $("filelab").hidden = false; $("file").click(); return; }
+  if (au.paused){ au.currentTime = t; try { await au.play(); } catch(e){} } else au.pause();
+});
+au.addEventListener("play", () => { $("play").textContent = "❚❚ Pause"; follow = true; loop(); });
+au.addEventListener("pause", () => { $("play").textContent = "▶ Play"; });
+function loop(){
+  if (au.paused) return;
+  t = au.currentTime; $("time").textContent = `${fmt(t)} / ${fmt(dur)}`;
+  if (follow && (t > view0 + win*0.8 || t < view0)) seekView(t - win*0.15);
+  drawAll(); requestAnimationFrame(loop);
+}
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.code === "Space" && e.target === document.body){ e.preventDefault(); $("play").click(); }
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft"){ setT(t + (e.key === "ArrowRight" ? 5 : -5)); if (t < view0 || t > view0+win) seekView(t - win*.15); drawAll(); }
+});
+
+/* ---------- pointer interaction ---------- */
+function ovSeek(e){ const r = ov.getBoundingClientRect(); const x = (e.clientX - r.left)/r.width*dur; setT(x); seekView(x - win/2); drawAll(); }
+ov.addEventListener("pointerdown", e => { ov.setPointerCapture(e.pointerId); ovSeek(e); ov.onpointermove = ovSeek; });
+ov.addEventListener("pointerup", () => ov.onpointermove = null);
+let drag = null;
+sb.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; drag = {x:e.clientX, v:view0, moved:false}; sb.setPointerCapture(e.pointerId); sb.classList.add("drag"); });
+sb.addEventListener("pointermove", e => {
+  if (!drag) return; const W = sb.clientWidth, dx = e.clientX - drag.x;
+  if (Math.abs(dx) > 3) { drag.moved = true; follow = false; }
+  seekView(drag.v - dx / W * win); drawAll();
+});
+sb.addEventListener("pointerup", e => {
+  sb.classList.remove("drag");
+  if (drag && !drag.moved){
+    const X0 = 64 + Math.abs(ks)*9, r = sb.getBoundingClientRect();
+    const x = view0 + (e.clientX - r.left - X0) / (sb.clientWidth - X0 - 10) * win;
+    const hit = D.findings.find(f => show[f.kind] && f.ranges.some(([a,b]) => x >= a && x <= b) && f !== sel);
+    setT(x); if (hit) select(hit.id); else drawAll();
+  }
+  drag = null;
+});
+$("zin").addEventListener("click", () => { win = Math.max(4, win/1.5); seekView(t - win*.3); drawAll(); });
+$("zout").addEventListener("click", () => { win = Math.min(dur, win*1.5); seekView(t - win*.3); drawAll(); });
+$("list").addEventListener("click", e => { const b = e.target.closest(".row"); if (b) select(b.dataset.id); });
+$("detail").addEventListener("click", e => { const b = e.target.closest("[data-j]"); if (b && sel){ const [a] = sel.ranges[+b.dataset.j]; setT(a); seekView(a - 1); drawAll(); } });
+
+/* ---------- header ---------- */
+$("h1").textContent = `Inspiration map — ${M.title}`;
+$("meta").innerHTML = `<b>${esc(M.key)}</b> · pulse ${esc(M.tempo)} BPM in groups of ${esc(M.group)} · ${esc(M.groove)} · ${fmt(dur)} · compared against ${Number(M.n_songs).toLocaleString()} chord charts and ${Number(M.n_tunes).toLocaleString()} melodies`;
+$("chips").innerHTML = Object.entries(KIND).map(([k,v]) => `<button class="chip" data-k="${k}" aria-pressed="${show[k]}"><i style="background:${v.c}"></i>${v.n} (${D.findings.filter(f=>f.kind===k).length})</button>`).join("");
+$("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; show[b.dataset.k] = !show[b.dataset.k]; b.setAttribute("aria-pressed", show[b.dataset.k]); drawAll(); });
+$("fine").textContent = `How to read this: "bits" measure how unusual the shared passage is under a model of the whole corpus; the percentile compares that with random excerpts used as fake queries. Below the 95th percentile, a match means shared vocabulary, not borrowing. Notes come from an automatic transcription of the separated vocal stem, and chords from an automatic recogniser.`;
+$("time").textContent = `0:00 / ${fmt(dur)}`;
+renderList();
+const ro = new ResizeObserver(() => drawAll()); ro.observe(sb); ro.observe(ov);
+document.fonts && document.fonts.ready.then(drawAll);
+drawAll();
+}
+</script></body></html>

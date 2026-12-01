@@ -13,7 +13,9 @@ them against open reference corpora.
 | Vocal separation | `sherlock/separate.py` | UVR MDX-Net Voc_FT (ONNX, onnxruntime) |
 | Melody transcription | `sherlock/melody.py` | harmonic-summation salience on the vocal stem; basic-pitch (polyphonic MIDI) |
 | Harmonic matching | `sherlock/harmony.py`, `sherlock/corpus.py` | ChoCo (~42k chord annotations: Billboard, Isophonics, iReal Pro, Real Book, Wikifonia, Nottingham, …) |
-| Melodic matching | `sherlock/melody_match.py` | music21 corpus (folk: Essen, O'Neill, Ryan's Mammoth, Nottingham; Bach, classical) + OpenEWLD lead sheets |
+| Structure (vocal/instrumental blocks, recurring hooks) | `sherlock/structure.py` | stems + phrase clustering |
+| Rhythm / groove templates | `sherlock/rhythm.py` | librosa tempogram, band onsets |
+| Melodic matching | `sherlock/melody_match.py`, `sherlock/melody_corpus.py` | music21 corpus (folk: Essen, O'Neill, Ryan's Mammoth, Nottingham; Bach, classical) + OpenEWLD lead sheets |
 
 ### How "inspiration" is scored
 Chord sequences are encoded relative to the **relative-major tonic** of each song (so
@@ -32,3 +34,21 @@ pip install -r requirements.txt && pip install --no-deps basic-pitch
 ./scripts/fetch_corpora.sh             # corpora + separation model + chord index
 python3 -m sherlock.cli data/song.mp3  # writes out/<song>.report.md
 ```
+
+Outputs land in `out/`: `<song>.report.md` (human-readable), `<song>.analysis.json`,
+`<song>.features.json` (beats, chords, structure), `<song>.transcription.mid` (basic-pitch).
+
+## First result: *Valli d'ombra*
+See [`out/valli-ombra.report.md`](out/valli-ombra.report.md).
+
+## Interactive viewer
+Each run also writes `out/<song>.viewer.html`, a single self-contained page with:
+- an overview waveform with section strip and coloured highlight bands (click or drag to seek),
+- the transcribed vocal line on a grand staff (proportional time, chord symbols above, key signature,
+  duration bars), which scrolls with playback, can be dragged and zoomed,
+- a findings list (harmonic relatives, melodic relatives, recurring phrases, less common loops) with
+  strength against the null distribution; selecting one highlights it and opens a side-by-side
+  comparison (song phrase vs reference tune on staves, or the shared chord passage).
+
+Audio is referenced relatively (`../data/<song>.mp3`); if it can't load, the page offers a file picker.
+Use `--embed-audio` to inline it. Space = play/pause, ←/→ = ±5 s.

@@ -8,3 +8,4 @@ mkdir -p corpora models
 [ -f models/UVR-MDX-NET-Voc_FT.onnx ] || curl -L -o models/UVR-MDX-NET-Voc_FT.onnx \
   https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/UVR-MDX-NET-Voc_FT.onnx
 python3 -m sherlock.corpus out/choco_index.pkl
+python3 -m sherlock.melody_corpus out/melody_corpus.pkl

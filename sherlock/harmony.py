@@ -159,7 +159,21 @@ def maximal_matches(a, b, min_len=4):
     return list(found.values())
 
 
-def match_tokens(index: HarmonyIndex, toks, top=10, min_n=4, max_df_frac=0.05):
+import re as _re
+
+
+def norm_title(t: str) -> str:
+    """'01_-_Two_of_Us' / 'Hello Adele (Gig)' / 'Hello (Adele)' -> 'two of us' / 'hello'."""
+    t = t.lower().replace("_", " ")
+    t = _re.sub(r"^\s*\d+\s*(-\s*)?", "", t)
+    t = _re.sub(r"\(.*?\)|\[.*?\]", " ", t)
+    t = _re.sub(r"[^a-z0-9\u00c0-\uffff ]", " ", t)
+    t = _re.sub(r"\b(the|a|an|gig|version|live|new|\d+)\b", " ", t)
+    words = t.split()
+    return " ".join(words[:2])
+
+
+def match_tokens(index: HarmonyIndex, toks, top=10, min_n=4, max_df_frac=0.05, exclude_title=None):
     """Rank corpus songs by the surprisal of the passages they share with `toks`."""
     if len(toks) < min_n:
         return []
@@ -175,6 +189,8 @@ def match_tokens(index: HarmonyIndex, toks, top=10, min_n=4, max_df_frac=0.05):
                 cand[i] += w
     results = []
     for i, _ in cand.most_common(top * 20):
+        if exclude_title and norm_title(index.rows[i]["title"]) == exclude_title:
+            continue
         ms = maximal_matches(toks, index.tokens[i], min_len=min_n)
         if not ms:
             continue
@@ -185,7 +201,7 @@ def match_tokens(index: HarmonyIndex, toks, top=10, min_n=4, max_df_frac=0.05):
     seen, out = set(), []
     for ev, (bits, a, b, L), i in results:
         r = index.rows[i]
-        key = (r["title"].lower().strip(" .") or str(i))
+        key = norm_title(r["title"]) or str(i)
         if key in seen:
             continue
         seen.add(key)
@@ -239,3 +255,20 @@ def loop_stats(index: HarmonyIndex, loop, reps=2, examples=8,
         if len(ex) >= examples:
             break
     return len(hits) / index.N, len(hits), ex
+
+
+def null_evidence(index: HarmonyIndex, lengths, n=60, seed=0):
+    """Top-match evidence for random corpus excerpts used as queries (their own title
+    excluded). A match for the query track is only interesting above this distribution."""
+    import random
+    rng = random.Random(seed)
+    pool = [i for i, t in enumerate(index.tokens) if len(t) >= 12 and index.rows[i]["title"]]
+    vals = []
+    for k in range(n):
+        i = rng.choice(pool)
+        L = min(rng.choice(lengths), len(index.tokens[i]))
+        s = rng.randrange(0, len(index.tokens[i]) - L + 1)
+        m = match_tokens(index, index.tokens[i][s:s + L], top=1,
+                         exclude_title=norm_title(index.rows[i]["title"]))
+        vals.append(m[0]["evidence_bits"] if m else 0.0)
+    return vals

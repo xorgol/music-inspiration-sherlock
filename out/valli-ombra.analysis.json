@@ -1,0 +1,1699 @@
+{
+ "key": "D minor",
+ "tempo_bpm": 151.99908088235293,
+ "meter": 3,
+ "blocks": [
+  {
+   "start": 0.0,
+   "end": 20.5,
+   "kind": "instrumental"
+  },
+  {
+   "start": 20.5,
+   "end": 61.1,
+   "kind": "vocal"
+  },
+  {
+   "start": 61.1,
+   "end": 100.0,
+   "kind": "vocal"
+  },
+  {
+   "start": 100.0,
+   "end": 115.5,
+   "kind": "instrumental"
+  },
+  {
+   "start": 115.5,
+   "end": 163.8,
+   "kind": "vocal"
+  },
+  {
+   "start": 163.8,
+   "end": 213.9,
+   "kind": "vocal"
+  },
+  {
+   "start": 213.9,
+   "end": 263.5,
+   "kind": "vocal"
+  },
+  {
+   "start": 263.5,
+   "end": 313.7,
+   "kind": "vocal"
+  },
+  {
+   "start": 313.7,
+   "end": 362.5,
+   "kind": "vocal"
+  },
+  {
+   "start": 362.5,
+   "end": 378.0,
+   "kind": "instrumental"
+  }
+ ],
+ "hooks": [
+  {
+   "times": [
+    35.4,
+    94.9,
+    204.9
+   ],
+   "spans": [
+    [
+     35.38,
+     38.57
+    ],
+    [
+     94.87,
+     98.73
+    ],
+    [
+     204.92,
+     208.52
+    ]
+   ],
+   "pitches": [
+    53,
+    53,
+    55,
+    57,
+    53,
+    52,
+    50,
+    50
+   ],
+   "label": "M1"
+  },
+  {
+   "times": [
+    83.9,
+    288.2
+   ],
+   "spans": [
+    [
+     83.92,
+     87.17
+    ],
+    [
+     288.23,
+     292.1
+    ]
+   ],
+   "pitches": [
+    58,
+    65,
+    70,
+    70,
+    69,
+    65,
+    69,
+    70,
+    69,
+    67
+   ],
+   "label": "M2"
+  },
+  {
+   "times": [
+    134.6,
+    213.9
+   ],
+   "spans": [
+    [
+     134.57,
+     137.6
+    ],
+    [
+     213.9,
+     217.65
+    ]
+   ],
+   "pitches": [
+    67,
+    70,
+    69,
+    67,
+    65,
+    67,
+    69,
+    67
+   ],
+   "label": "M3"
+  },
+  {
+   "times": [
+    159.1,
+    236.9
+   ],
+   "spans": [
+    [
+     159.09,
+     163.96
+    ],
+    [
+     236.89,
+     244.48
+    ]
+   ],
+   "pitches": [
+    64,
+    65,
+    65,
+    65,
+    62,
+    60,
+    65,
+    67,
+    67,
+    64,
+    62
+   ],
+   "label": "M4"
+  },
+  {
+   "times": [
+    168.1,
+    324.5
+   ],
+   "spans": [
+    [
+     168.15,
+     174.17
+    ],
+    [
+     324.55,
+     329.02
+    ]
+   ],
+   "pitches": [
+    64,
+    65,
+    65,
+    70,
+    69,
+    65,
+    65,
+    67,
+    69,
+    67,
+    65,
+    64,
+    64,
+    70,
+    70,
+    70
+   ],
+   "label": "M5"
+  },
+  {
+   "times": [
+    177.6,
+    334.2
+   ],
+   "spans": [
+    [
+     177.55,
+     191.89
+    ],
+    [
+     334.18,
+     348.31
+    ]
+   ],
+   "pitches": [
+    70,
+    70,
+    70,
+    69,
+    65,
+    69,
+    70,
+    69,
+    67,
+    67,
+    65,
+    64,
+    62,
+    62,
+    60,
+    58,
+    60,
+    58,
+    55,
+    57,
+    58,
+    60,
+    58,
+    57,
+    53,
+    53,
+    55,
+    57,
+    55,
+    53,
+    52,
+    50
+   ],
+   "label": "M6"
+  },
+  {
+   "times": [
+    257.1,
+    293.3
+   ],
+   "spans": [
+    [
+     257.08,
+     265.13
+    ],
+    [
+     293.29,
+     301.05
+    ]
+   ],
+   "pitches": [
+    58,
+    58,
+    57,
+    65,
+    69,
+    70,
+    69,
+    67,
+    67,
+    65,
+    64,
+    62,
+    62,
+    60,
+    58,
+    60,
+    58,
+    55
+   ],
+   "label": "M7"
+  }
+ ],
+ "loops": [
+  {
+   "roman": "bIII \u2013 bVII \u2013 bVI",
+   "chords": "F \u2013 C \u2013 Bb",
+   "count": 33,
+   "corpus_share": 0.02004206943820756,
+   "corpus_songs": 848,
+   "examples": [
+    "(Sittin' On) The Dock Of The Bay \u2014 Otis Redding",
+    "01_-_Two_of_Us \u2014 The Beatles",
+    "03_-_Flying \u2014 The Beatles",
+    "04_-_Chains \u2014 The Beatles",
+    "05 I Want To Break Free \u2014 Queen",
+    "05_-_Boys \u2014 The Beatles",
+    "05_-_I'll_Follow_the_Sun \u2014 The Beatles",
+    "06_-_Let_It_Be \u2014 The Beatles"
+   ]
+  },
+  {
+   "roman": "bIII \u2013 bVII \u2013 i",
+   "chords": "F \u2013 C \u2013 Dm",
+   "count": 27,
+   "corpus_share": 0.0020325683628370874,
+   "corpus_songs": 86,
+   "examples": [
+    "09 Who Wants To Live Forever \u2014 Queen",
+    "11_-_All_You_Need_Is_Love \u2014 The Beatles",
+    "All You Need Is Love \u2014 The Beatles",
+    "Who Wants To Live Forever \u2014 Queen",
+    "A Night to Remember \u2014 Celestine Akins",
+    "A Quien Ire (New) \u2014 Golluscio Sebastian",
+    "A d\u00e9dap\u00e1m \u2014 Skorpi\u00f3",
+    "Akkor sz\u00e9p az erd\u0151 \u2014 Hungarian folk song"
+   ]
+  },
+  {
+   "roman": "bVI \u2013 bVII \u2013 i",
+   "chords": "Bb \u2013 C \u2013 Dm",
+   "count": 23,
+   "corpus_share": 0.008106638935501407,
+   "corpus_songs": 343,
+   "examples": [
+    "05_-_Octopus's_Garden \u2014 The Beatles",
+    "Every Breath You Take \u2014 The Police",
+    "Go Your Own Way \u2014 Fleetwood Mac",
+    "Hallelujah \u2014 Jeff Buckley",
+    "I Can't Make You Love Me \u2014 Bonnie Raitt",
+    "Little Red Corvette \u2014 Prince",
+    "My Kinda Lover \u2014 Billy Squier",
+    "Octopus's Garden \u2014 The Beatles"
+   ]
+  },
+  {
+   "roman": "bVI \u2013 i \u2013 bVII",
+   "chords": "Bb \u2013 Dm \u2013 C",
+   "count": 20,
+   "corpus_share": 0.004514192526766089,
+   "corpus_songs": 191,
+   "examples": [
+    "Fast Car \u2014 Tracy Chapman",
+    "Got It Made \u2014 Crosby Stills and Nash",
+    "Hot Fudge \u2014 Robbie Williams",
+    "If I Could Turn Back Time \u2014 Cher",
+    "King Of Bloke And Bird \u2014 Robbie Williams",
+    "3000 miles (Gig) \u2014 Champs",
+    "A Man Needs A Maid \u2014 Young Neil",
+    "A Million Years Ago \u2014 Adele Adkins, Gary Kurstin"
+   ]
+  },
+  {
+   "roman": "iv \u2013 i \u2013 bVII",
+   "chords": "Gm \u2013 Dm \u2013 C",
+   "count": 13,
+   "corpus_share": 0.0011108222448063152,
+   "corpus_songs": 47,
+   "examples": [
+    "Lucky Man \u2014 Emerson, Lake & Palmer",
+    "2 \u0130leri 1 Geri \u2014 Do\u011fulu Kenan",
+    "Above All Else \u2014 City Harvest Church",
+    "All That She Wants \u2014 Bass Ace Of",
+    "Another Day In Paradise \u2014 Collins Phil",
+    "Branle Double 43 \u2014 Attaingnant",
+    "Breakfast At Sweethearts \u2014 Walker Don",
+    "Broken Strings \u2014 James Morrison and Nelly Furtado"
+   ]
+  },
+  {
+   "roman": "bIII \u2013 bVII \u2013 bVI \u2013 i",
+   "chords": "F \u2013 C \u2013 Bb \u2013 Dm",
+   "count": 12,
+   "corpus_share": 0.0008508425704899435,
+   "corpus_songs": 36,
+   "examples": [
+    "Just Can't Wait \u2014 The J. Geils Band",
+    "\"SUCH A LITTLE THING . . . .\" \u2014 Boorer",
+    "Admirable \u2014 D'Clario Christine",
+    "Adoremos \u2014 Jesus Worship Center",
+    "Adoremos (jovenes) \u2014 Jesus Worship Center",
+    "Adoremos 1 \u2014 Jesus Worship Center",
+    "All good things \u2014 Nelly Furtado",
+    "Antes de que cuente diez \u2014 Fito & Fitipaldis"
+   ]
+  },
+  {
+   "roman": "bIII \u2013 bVII \u2013 i \u2013 bVI",
+   "chords": "F \u2013 C \u2013 Dm \u2013 Bb",
+   "count": 10,
+   "corpus_share": 0.01068280116281818,
+   "corpus_songs": 452,
+   "examples": [
+    "Hey Stoopid \u2014 Alice Cooper",
+    "I Want You To Want Me \u2014 Cheap Trick",
+    "I m Goin Down \u2014 Bruce Springsteen",
+    "With Or Without You \u2014 U2",
+    "No Woman No Cry",
+    "\"SUCH A LITTLE THING . . . .\" \u2014 Boorer",
+    "10,000 Reasons \u2014 Jonas Myrin & Matt Redman 2011",
+    "10,000 Reasons (Bless the Lord) \u2014 Jonas Myrin, Matt Redman"
+   ]
+  },
+  {
+   "roman": "bVI \u2013 I \u2013 bVII",
+   "chords": "Bb \u2013 D \u2013 C",
+   "count": 8,
+   "corpus_share": 0.00037815225355108603,
+   "corpus_songs": 16,
+   "examples": [
+    "Blue Lights (Jorja Smith) \u2014 Smith-Joyce-Bonnet-Romanelli-Rascal-Detnon",
+    "Bo Czasem \u2014 Kayah",
+    "Burning Love \u2014 Composer Unknown",
+    "En Vela \u2014 Fuga La",
+    "Estoy Bien_01 \u2014 P\u00fablico Dominio | Vers: Golluscio",
+    "La Historia Se Repite \u2014 Reincidentes",
+    "Let God Arise \u2014 Tomlin Chris",
+    "Like A Drum \u2014 Sebastian Guy"
+   ]
+  }
+ ],
+ "harmony_whole": [
+  {
+   "evidence_bits": 61.2,
+   "best_bits": 36.6,
+   "length": 10,
+   "q_start": 70,
+   "shared": [
+    "6m",
+    "5M",
+    "2m",
+    "6m",
+    "5M",
+    "2m",
+    "6m",
+    "5M",
+    "4M",
+    "6m"
+   ],
+   "title": "Malandragem",
+   "artist": "Eller C\u00e1ssia",
+   "partition": "ireal-pro",
+   "key": "E-",
+   "idx": 20269
+  },
+  {
+   "evidence_bits": 60.1,
+   "best_bits": 32.7,
+   "length": 12,
+   "q_start": 23,
+   "shared": [
+    "5M",
+    "6m",
+    "4M",
+    "5M",
+    "6m",
+    "4M",
+    "1M",
+    "5M",
+    "6m",
+    "1M",
+    "5M",
+    "4M"
+   ],
+   "title": "Everytime We Touch",
+   "artist": "Cascada",
+   "partition": "ireal-pro",
+   "key": "Ab",
+   "idx": 25886
+  },
+  {
+   "evidence_bits": 57.5,
+   "best_bits": 32.1,
+   "length": 9,
+   "q_start": 114,
+   "shared": [
+    "4M",
+    "5M",
+    "2m",
+    "6m",
+    "5M",
+    "2m",
+    "6m",
+    "5M",
+    "4M"
+   ],
+   "title": "Imparable",
+   "artist": "Torres Tommy",
+   "partition": "ireal-pro",
+   "key": "C",
+   "idx": 23444
+  },
+  {
+   "evidence_bits": 55.2,
+   "best_bits": 33.3,
+   "length": 12,
+   "q_start": 9,
+   "shared": [
+    "5M",
+    "6m",
+    "1M",
+    "5M",
+    "6m",
+    "4M",
+    "5M",
+    "6m",
+    "4M",
+    "5M",
+    "6m",
+    "5M"
+   ],
+   "title": "Bring Me To Life",
+   "artist": "Evanescence",
+   "partition": "ireal-pro",
+   "key": "E-",
+   "idx": 14993
+  },
+  {
+   "evidence_bits": 55.1,
+   "best_bits": 32.5,
+   "length": 9,
+   "q_start": 70,
+   "shared": [
+    "6m",
+    "5M",
+    "2m",
+    "6m",
+    "5M",
+    "2m",
+    "6m",
+    "5M",
+    "4M"
+   ],
+   "title": "Lesson Learned",
+   "artist": "Keys Alicia",
+   "partition": "ireal-pro",
+   "key": "A",
+   "idx": 19770
+  },
+  {
+   "evidence_bits": 55.1,
+   "best_bits": 32.5,
+   "length": 9,
+   "q_start": 70,
+   "shared": [
+    "6m",
+    "5M",
+    "2m",
+    "6m",
+    "5M",
+    "2m",
+    "6m",
+    "5M",
+    "4M"
+   ],
+   "title": "Another Day In Paradise",
+   "artist": "Collins Phil",
+   "partition": "ireal-pro",
+   "key": "E-",
+   "idx": 11670
+  },
+  {
+   "evidence_bits": 52.1,
+   "best_bits": 31.5,
+   "length": 11,
+   "q_start": 1,
+   "shared": [
+    "1M",
+    "5M",
+    "6m",
+    "1M",
+    "5M",
+    "4M",
+    "5M",
+    "6m",
+    "5M",
+    "6m",
+    "1M"
+   ],
+   "title": "Al Que Est\u00e1 Sentado",
+   "artist": "Brunet Marcos",
+   "partition": "ireal-pro",
+   "key": "C",
+   "idx": 3427
+  },
+  {
+   "evidence_bits": 50.3,
+   "best_bits": 26.6,
+   "length": 10,
+   "q_start": 57,
+   "shared": [
+    "6m",
+    "4M",
+    "5M",
+    "6m",
+    "5M",
+    "6m",
+    "4M",
+    "1M",
+    "5M",
+    "6m"
+   ],
+   "title": "Que Se Abra El Cielo 1",
+   "artist": "Christine D'Clario Marcos Brunet",
+   "partition": "ireal-pro",
+   "key": "Bb",
+   "idx": 13565
+  },
+  {
+   "evidence_bits": 50.1,
+   "best_bits": 28.4,
+   "length": 8,
+   "q_start": 71,
+   "shared": [
+    "5M",
+    "2m",
+    "6m",
+    "5M",
+    "2m",
+    "6m",
+    "5M",
+    "4M"
+   ],
+   "title": "I'll Be Gone",
+   "artist": "Norah Jones and Mavis Staples",
+   "partition": "ireal-pro",
+   "key": "A",
+   "idx": 21288
+  },
+  {
+   "evidence_bits": 50.1,
+   "best_bits": 29.3,
+   "length": 10,
+   "q_start": 26,
+   "shared": [
+    "5M",
+    "6m",
+    "4M",
+    "1M",
+    "5M",
+    "6m",
+    "1M",
+    "5M",
+    "4M",
+    "6m"
+   ],
+   "title": "Hello (Adele)",
+   "artist": "Kurstin Adele-Greg",
+   "partition": "ireal-pro",
+   "key": "F-",
+   "idx": 6251
+  }
+ ],
+ "harmony_null_p95": 68.785,
+ "melody_null_p99": 25.097999999999974,
+ "melody_matches": [
+  {
+   "time": 35.37560090702948,
+   "intervals": [
+    2,
+    2,
+    -4,
+    -1,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 12.4,
+     "notes": 6,
+     "q_start": 0,
+     "c_start": 17,
+     "intervals": [
+      2,
+      2,
+      -4,
+      -1,
+      -2
+     ],
+     "title": "The Humors of Winter.",
+     "composer": "",
+     "collection": "oneills1850",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/0900-0950.abc",
+     "idx": 11269
+    }
+   ]
+  },
+  {
+   "time": 48.6225850340136,
+   "intervals": [
+    2,
+    1,
+    -1,
+    -4,
+    2,
+    -5
+   ],
+   "best": [
+    {
+     "bits": 18.7,
+     "notes": 7,
+     "q_start": 0,
+     "c_start": 142,
+     "intervals": [
+      2,
+      1,
+      -1,
+      -4,
+      2,
+      -5
+     ],
+     "title": "The Bucks of Oranmore",
+     "composer": "",
+     "collection": "oneills1850",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/1176-1275.abc",
+     "idx": 11993
+    }
+   ]
+  },
+  {
+   "time": 54.206984126984125,
+   "intervals": [
+    -7,
+    7,
+    2,
+    2,
+    -4,
+    4,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 17.7,
+     "notes": 6,
+     "q_start": 0,
+     "c_start": 0,
+     "intervals": [
+      -7,
+      7,
+      2,
+      2,
+      -4
+     ],
+     "title": "Dandy Denny Cronin",
+     "composer": "",
+     "collection": "oneills1850",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/1376-1475.abc",
+     "idx": 12259
+    }
+   ]
+  },
+  {
+   "time": 74.55927437641724,
+   "intervals": [
+    1,
+    -7,
+    -1,
+    -4,
+    2,
+    2,
+    -4,
+    -1
+   ],
+   "best": [
+    {
+     "bits": 19.5,
+     "notes": 6,
+     "q_start": 0,
+     "c_start": 22,
+     "intervals": [
+      1,
+      -7,
+      -1,
+      -4,
+      2
+     ],
+     "title": "GESTERN BRUEDER KOENNT IHRS GLAUBEN",
+     "composer": "",
+     "collection": "essenFolksong",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/boehme10.abc",
+     "idx": 3752
+    }
+   ]
+  },
+  {
+   "time": 83.91691609977325,
+   "intervals": [
+    7,
+    5,
+    -1,
+    -4,
+    4,
+    1,
+    -1,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 20.8,
+     "notes": 7,
+     "q_start": 0,
+     "c_start": 2207,
+     "intervals": [
+      7,
+      5,
+      -1,
+      -4,
+      4,
+      1
+     ],
+     "title": "opus18no3",
+     "composer": "L van Beethoven",
+     "collection": "beethoven",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/beethoven/opus18no3.mxl",
+     "idx": 1627
+    }
+   ]
+  },
+  {
+   "time": 87.81786848072562,
+   "intervals": [
+    -2,
+    -2,
+    -2,
+    2,
+    -2,
+    -3,
+    -8,
+    -2,
+    1,
+    2,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 14.3,
+     "notes": 7,
+     "q_start": 0,
+     "c_start": 60,
+     "intervals": [
+      -2,
+      -2,
+      -2,
+      2,
+      -2,
+      -3
+     ],
+     "title": "Welcome to Cork",
+     "composer": "",
+     "collection": "oneills1850",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/0732-0758_mh.abc",
+     "idx": 11413
+    }
+   ]
+  },
+  {
+   "time": 94.86512471655328,
+   "intervals": [
+    2,
+    2,
+    -2,
+    -2,
+    -1,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 11.6,
+     "notes": 7,
+     "q_start": 0,
+     "c_start": 4,
+     "intervals": [
+      2,
+      2,
+      -2,
+      -2,
+      -1,
+      -2
+     ],
+     "title": "Dundee Volunteers March.",
+     "composer": "",
+     "collection": "airdsAirs",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/airdsAirs/book5.abc",
+     "idx": 3
+    }
+   ]
+  },
+  {
+   "time": 125.09750566893425,
+   "intervals": [
+    2,
+    1,
+    2,
+    2,
+    8,
+    -3,
+    3
+   ],
+   "best": [
+    {
+     "bits": 18.3,
+     "notes": 7,
+     "q_start": 0,
+     "c_start": 77,
+     "intervals": [
+      2,
+      1,
+      2,
+      2,
+      8,
+      -3
+     ],
+     "title": "The Enchanted Valley",
+     "composer": "",
+     "collection": "oneills1850",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/0001-0050.abc",
+     "idx": 10497
+    }
+   ]
+  },
+  {
+   "time": 134.57124716553287,
+   "intervals": [
+    3,
+    -1,
+    -2,
+    -2,
+    2,
+    2,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 15.9,
+     "notes": 8,
+     "q_start": 0,
+     "c_start": 2,
+     "intervals": [
+      3,
+      -1,
+      -2,
+      -2,
+      2,
+      2,
+      -2
+     ],
+     "title": "Der Hammerschmiedssohn",
+     "composer": "",
+     "collection": "essenFolksong",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/ballad40.abc",
+     "idx": 2062
+    }
+   ]
+  },
+  {
+   "time": 139.14557823129252,
+   "intervals": [
+    -1,
+    -2,
+    -2,
+    4,
+    1,
+    -3
+   ],
+   "best": [
+    {
+     "bits": 16.0,
+     "notes": 7,
+     "q_start": 0,
+     "c_start": 5,
+     "intervals": [
+      -1,
+      -2,
+      -2,
+      4,
+      1,
+      -3
+     ],
+     "title": "BLAEH SCHAEFCHEN BLAEH",
+     "composer": "",
+     "collection": "essenFolksong",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/kinder0.abc",
+     "idx": 8763
+    }
+   ]
+  },
+  {
+   "time": 149.87319727891156,
+   "intervals": [
+    2,
+    -2,
+    2,
+    -2,
+    -3,
+    7,
+    1,
+    -1,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 20.4,
+     "notes": 8,
+     "q_start": 2,
+     "c_start": 8,
+     "intervals": [
+      2,
+      -2,
+      -3,
+      7,
+      1,
+      -1,
+      -2
+     ],
+     "title": "UND MIT DEN HAENDEN KLAPP",
+     "composer": "",
+     "collection": "essenFolksong",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/erk30.abc",
+     "idx": 5434
+    }
+   ]
+  },
+  {
+   "time": 159.09151927437642,
+   "intervals": [
+    1,
+    -3,
+    -2,
+    5,
+    2,
+    -3,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 16.5,
+     "notes": 6,
+     "q_start": 1,
+     "c_start": 17,
+     "intervals": [
+      -3,
+      -2,
+      5,
+      2,
+      -3
+     ],
+     "title": "WENN ICH AN DEN LETZTEN ABEND GEDENNCK",
+     "composer": "",
+     "collection": "essenFolksong",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/erk10.abc",
+     "idx": 4961
+    }
+   ]
+  },
+  {
+   "time": 168.1473015873016,
+   "intervals": [
+    1,
+    5,
+    -1,
+    -4,
+    2,
+    2,
+    -2,
+    -2,
+    -1,
+    6
+   ],
+   "best": [
+    {
+     "bits": 19.2,
+     "notes": 7,
+     "q_start": 4,
+     "c_start": 20,
+     "intervals": [
+      2,
+      2,
+      -2,
+      -2,
+      -1,
+      6
+     ],
+     "title": "Jackson over the water, 1780.",
+     "composer": "",
+     "collection": "airdsAirs",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/airdsAirs/book6.abc",
+     "idx": 330
+    }
+   ]
+  },
+  {
+   "time": 177.55138321995466,
+   "intervals": [
+    -1,
+    -4,
+    4,
+    1,
+    -1,
+    -2,
+    -2,
+    -1,
+    -2,
+    -2,
+    -2,
+    2,
+    -2,
+    -3,
+    2,
+    1,
+    2,
+    -2,
+    -1,
+    -4,
+    2,
+    2,
+    -2,
+    -2,
+    -1,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 26.2,
+     "notes": 12,
+     "q_start": 11,
+     "c_start": 15,
+     "intervals": [
+      2,
+      -2,
+      -3,
+      2,
+      1,
+      2,
+      -2,
+      -1,
+      -4,
+      2,
+      2
+     ],
+     "title": "Gerstebinden",
+     "composer": "",
+     "collection": "essenFolksong",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/ballad60.abc",
+     "idx": 2325
+    }
+   ]
+  },
+  {
+   "time": 204.91609977324262,
+   "intervals": [
+    2,
+    1,
+    2,
+    -2,
+    -1,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 12.8,
+     "notes": 7,
+     "q_start": 0,
+     "c_start": 8,
+     "intervals": [
+      2,
+      1,
+      2,
+      -2,
+      -1,
+      -2
+     ],
+     "title": "The Traveller",
+     "composer": "",
+     "collection": "oneills1850",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/1476-1555.abc",
+     "idx": 12288
+    }
+   ]
+  },
+  {
+   "time": 213.90222222222224,
+   "intervals": [
+    1,
+    -1,
+    -2,
+    -2,
+    2,
+    2,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 14.8,
+     "notes": 8,
+     "q_start": 0,
+     "c_start": 20,
+     "intervals": [
+      1,
+      -1,
+      -2,
+      -2,
+      2,
+      2,
+      -2
+     ],
+     "title": "DAS SCHIFF STREICHT DURCH DIE WELLEN",
+     "composer": "",
+     "collection": "essenFolksong",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/boehme20.abc",
+     "idx": 4100
+    }
+   ]
+  },
+  {
+   "time": 229.38993197278913,
+   "intervals": [
+    2,
+    2,
+    -2,
+    -2,
+    -3,
+    7
+   ],
+   "best": [
+    {
+     "bits": 17.7,
+     "notes": 7,
+     "q_start": 0,
+     "c_start": 57,
+     "intervals": [
+      2,
+      2,
+      -2,
+      -2,
+      -3,
+      7
+     ],
+     "title": "Mr. P.P. Shirreff's Favorite.",
+     "composer": "",
+     "collection": "airdsAirs",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/airdsAirs/book5.abc",
+     "idx": 15
+    }
+   ]
+  },
+  {
+   "time": 236.88997732426304,
+   "intervals": [
+    -1,
+    -2,
+    -3,
+    1,
+    -3,
+    -2,
+    5,
+    2,
+    -3,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 20.6,
+     "notes": 8,
+     "q_start": 0,
+     "c_start": 52,
+     "intervals": [
+      -1,
+      -2,
+      -3,
+      1,
+      -3,
+      -2,
+      5
+     ],
+     "title": "Jerman Weizers Frau",
+     "composer": "",
+     "collection": "essenFolksong",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/ballad50.abc",
+     "idx": 2179
+    }
+   ]
+  },
+  {
+   "time": 247.62920634920636,
+   "intervals": [
+    5,
+    -1,
+    -4,
+    2,
+    2,
+    -2,
+    -3,
+    5,
+    1
+   ],
+   "best": [
+    {
+     "bits": 17.5,
+     "notes": 6,
+     "q_start": 4,
+     "c_start": 93,
+     "intervals": [
+      2,
+      -2,
+      -3,
+      5,
+      1
+     ],
+     "title": "Lady Day",
+     "composer": "",
+     "collection": "oneills1850",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/1556-1624.abc",
+     "idx": 11802
+    }
+   ]
+  },
+  {
+   "time": 254.09596371882085,
+   "intervals": [
+    4,
+    1,
+    -1,
+    -2,
+    -7
+   ],
+   "best": [
+    {
+     "bits": 17.5,
+     "notes": 6,
+     "q_start": 0,
+     "c_start": 7,
+     "intervals": [
+      4,
+      1,
+      -1,
+      -2,
+      -7
+     ],
+     "title": "NU WOLLE GOTT DASS UNSER GSANG",
+     "composer": "",
+     "collection": "essenFolksong",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/erk30.abc",
+     "idx": 6016
+    }
+   ]
+  },
+  {
+   "time": 257.07972789115644,
+   "intervals": [
+    -1,
+    8,
+    4,
+    1,
+    -1,
+    -2,
+    -2,
+    -1,
+    -2,
+    -2,
+    -2,
+    2,
+    -2,
+    -3
+   ],
+   "best": [
+    {
+     "bits": 24.0,
+     "notes": 12,
+     "q_start": 2,
+     "c_start": 68,
+     "intervals": [
+      4,
+      1,
+      -1,
+      -2,
+      -2,
+      -1,
+      -2,
+      -2,
+      -2,
+      2,
+      -2
+     ],
+     "title": "Paddy O'Rafferty's -- Jig",
+     "composer": "",
+     "collection": "ryansMammoth",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/ryansMammoth/PaddyORaffertysJig.abc",
+     "idx": 13311
+    }
+   ]
+  },
+  {
+   "time": 265.81043083900227,
+   "intervals": [
+    2,
+    -2,
+    -1,
+    -4,
+    2,
+    -2,
+    -1,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 18.5,
+     "notes": 9,
+     "q_start": 0,
+     "c_start": 53,
+     "intervals": [
+      2,
+      -2,
+      -1,
+      -4,
+      2,
+      -2,
+      -1,
+      -2
+     ],
+     "title": "The Buffoon Dance.",
+     "composer": "",
+     "collection": "airdsAirs",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/airdsAirs/book2.abc",
+     "idx": 994
+    }
+   ]
+  },
+  {
+   "time": 272.28879818594106,
+   "intervals": [
+    1,
+    -1,
+    -2,
+    9,
+    1,
+    -3,
+    -2,
+    5,
+    2,
+    2,
+    -2,
+    -2,
+    -1,
+    -2,
+    2,
+    1,
+    4,
+    1,
+    -1,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 25.2,
+     "notes": 12,
+     "q_start": 5,
+     "c_start": 67,
+     "intervals": [
+      -3,
+      -2,
+      5,
+      2,
+      2,
+      -2,
+      -2,
+      -1,
+      -2,
+      2,
+      1
+     ],
+     "title": "My Pretty Mary",
+     "composer": "",
+     "collection": "oneills1850",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/0101-0200.abc",
+     "idx": 10621
+    }
+   ]
+  },
+  {
+   "time": 288.2292970521542,
+   "intervals": [
+    -5,
+    4,
+    -4,
+    4,
+    1,
+    -1,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 18.0,
+     "notes": 6,
+     "q_start": 0,
+     "c_start": 12,
+     "intervals": [
+      -5,
+      4,
+      -4,
+      4,
+      1
+     ],
+     "title": "JOHN WHITE",
+     "composer": "",
+     "collection": "oneills1850",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/0301-0350.abc",
+     "idx": 10816
+    }
+   ]
+  },
+  {
+   "time": 293.29124716553287,
+   "intervals": [
+    -1,
+    -4,
+    4,
+    1,
+    -1,
+    -2,
+    -2,
+    -1,
+    -2,
+    -2,
+    -2,
+    2,
+    -2,
+    -3
+   ],
+   "best": [
+    {
+     "bits": 26.1,
+     "notes": 13,
+     "q_start": 1,
+     "c_start": 67,
+     "intervals": [
+      -4,
+      4,
+      1,
+      -1,
+      -2,
+      -2,
+      -1,
+      -2,
+      -2,
+      -2,
+      2,
+      -2
+     ],
+     "title": "Paddy O'Rafferty's -- Jig",
+     "composer": "",
+     "collection": "ryansMammoth",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/ryansMammoth/PaddyORaffertysJig.abc",
+     "idx": 13311
+    }
+   ]
+  },
+  {
+   "time": 309.9167346938776,
+   "intervals": [
+    -1,
+    -2,
+    7,
+    1,
+    -1,
+    1,
+    9
+   ],
+   "best": [
+    {
+     "bits": 21.3,
+     "notes": 6,
+     "q_start": 2,
+     "c_start": 28,
+     "intervals": [
+      7,
+      1,
+      -1,
+      1,
+      9
+     ],
+     "title": "Moll Shurkie's -- Jig",
+     "composer": "",
+     "collection": "ryansMammoth",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/ryansMammoth/MollShurkiesJig.abc",
+     "idx": 13187
+    }
+   ]
+  },
+  {
+   "time": 324.545306122449,
+   "intervals": [
+    5,
+    -1,
+    8,
+    2,
+    2,
+    -2,
+    -2,
+    -1,
+    1
+   ],
+   "best": [
+    {
+     "bits": 20.8,
+     "notes": 8,
+     "q_start": 1,
+     "c_start": 116,
+     "intervals": [
+      -1,
+      8,
+      2,
+      2,
+      -2,
+      -2,
+      -1
+     ],
+     "title": "madrigal.3.13",
+     "composer": "",
+     "collection": "monteverdi",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/monteverdi/madrigal.3.13.mxl",
+     "idx": 10389
+    }
+   ]
+  },
+  {
+   "time": 334.1815873015873,
+   "intervals": [
+    -1,
+    -4,
+    4,
+    1,
+    -1,
+    -2,
+    -2,
+    -1,
+    -2,
+    -2,
+    -2,
+    2,
+    -2,
+    -3,
+    -7,
+    -2,
+    2,
+    -2,
+    -1,
+    8,
+    2,
+    2,
+    -2,
+    -2,
+    -1,
+    -2
+   ],
+   "best": [
+    {
+     "bits": 26.1,
+     "notes": 13,
+     "q_start": 1,
+     "c_start": 67,
+     "intervals": [
+      -4,
+      4,
+      1,
+      -1,
+      -2,
+      -2,
+      -1,
+      -2,
+      -2,
+      -2,
+      2,
+      -2
+     ],
+     "title": "Paddy O'Rafferty's -- Jig",
+     "composer": "",
+     "collection": "ryansMammoth",
+     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/ryansMammoth/PaddyORaffertysJig.abc",
+     "idx": 13311
+    }
+   ]
+  }
+ ]
+}

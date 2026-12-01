@@ -1,0 +1,157 @@
+"""Interactive HTML viewer: waveform, transcribed vocal line on a grand staff with chord
+symbols, and highlighted similarity findings (harmony, melody, recurring hooks).
+
+The page is a single self-contained HTML file (data inlined as JSON). Audio is either
+referenced by relative path (default, works when the page sits next to the project),
+inlined as base64 (--embed-audio), or loaded by the viewer with a file picker.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+from pathlib import Path
+
+import numpy as np
+import librosa
+
+from .theory import key_name, relative_major, PITCHES
+from . import harmony as H
+from . import melody_match as MM
+
+TEMPLATE = Path(__file__).with_name("viewer_template.html")
+
+
+def _peaks(path, n=2400):
+    y, sr = librosa.load(str(path), sr=11025, mono=True)
+    hop = int(np.ceil(len(y) / n))
+    y = np.pad(y, (0, hop * n - len(y)))
+    Y = y.reshape(n, hop)
+    m = float(np.abs(y).max() + 1e-9)
+    return [[round(float(a) / m, 3), round(float(b) / m, 3)] for a, b in zip(Y.min(1), Y.max(1))]
+
+
+def _pct(x, dist):
+    return round(float((np.asarray(dist) < x).mean() * 100))
+
+
+def _collapsed_with_index(notes):
+    idx, out = [], []
+    for k, n in enumerate(notes):
+        if not out or out[-1] != n.pitch:
+            out.append(n.pitch)
+            idx.append(k)
+    return out, idx
+
+
+def build_data(audio, r):
+    f = r["features"]
+    rel, mode = r["rel"], r["mode"]
+    clean = r["clean"]
+    null_h, null_m = np.asarray(r["null_h"]), np.asarray(r["null_m"])
+    findings = []
+
+    # --- harmony: whole-song relatives -----------------------------------
+    for k, m in enumerate(r["whole"][:6]):
+        a, L = m["q_start"], m["length"]
+        s, e = clean[a][2], clean[min(a + L - 1, len(clean) - 1)][3]
+        findings.append({
+            "id": f"h{k}", "kind": "harmony",
+            "title": m["title"], "who": m["artist"] or "", "source": f"ChoCo / {m['partition']}",
+            "bits": m["evidence_bits"], "pct": _pct(m["evidence_bits"], null_h),
+            "ranges": [[round(s, 2), round(e, 2)]],
+            "song_chords": r["names"](m["shared"]).split(" – "),
+            "roman": r["rn"](m["shared"]).split(" – "),
+            "note": f"Shares a {L}-chord passage (key-relative). Their key: {m['key']}.",
+        })
+
+    # --- harmony: distinctive loops (idioms) ------------------------------
+    toks_all = [H.DEG[(rt - rel) % 12] + q for rt, q, *_ in clean]
+    for k, l in enumerate([l for l in r["loops"] if l["corpus_share"] < 0.005][:4]):
+        # find occurrences of the loop's tokens in the song
+        names = l["chords"].split(" – ")
+        loop_toks = [H.DEG[(PITCHES.index(n.rstrip("m")) - rel) % 12] + ("m" if n.endswith("m") else "M")
+                     for n in names]
+        Lp = len(loop_toks)
+        rots = {tuple(loop_toks[i:] + loop_toks[:i]) for i in range(Lp)}
+        ranges = []
+        for j in range(len(toks_all) - Lp + 1):
+            if tuple(toks_all[j:j + Lp]) in rots:
+                s, e = clean[j][2], clean[j + Lp - 1][3]
+                if ranges and s <= ranges[-1][1] + 0.5:
+                    ranges[-1][1] = round(e, 2)
+                else:
+                    ranges.append([round(s, 2), round(e, 2)])
+        findings.append({
+            "id": f"l{k}", "kind": "loop",
+            "title": l["roman"], "who": l["chords"], "source": "ChoCo idiom frequency",
+            "share": l["corpus_share"], "count": l["corpus_songs"],
+            "ranges": ranges, "examples": l["examples"][:6],
+            "note": f"Cycled {l['count']} times; used by {l['corpus_share']*100:.2f}% of corpus songs.",
+        })
+
+    # --- melody ------------------------------------------------------------
+    mel = sorted([x for x in r["mel"] if x[2]], key=lambda x: -x[2][0]["bits"])[:8]
+    midx = r["midx"]
+    for k, (phr, t, ms) in enumerate(mel):
+        m = ms[0]
+        coll, cidx = _collapsed_with_index(phr)
+        a, L = m["q_start"], len(m["intervals"])
+        song_notes = [phr[cidx[i]] for i in range(a, min(a + L + 1, len(cidx)))]
+        corp = MM.collapse(midx.rows[m["idx"]]["pitches"])[m["c_start"]: m["c_start"] + L + 1]
+        shift = song_notes[0].pitch - corp[0] if corp else 0
+        findings.append({
+            "id": f"m{k}", "kind": "melody",
+            "title": m["title"], "who": m["composer"] or "", "source": f"music21 / {m['collection']}",
+            "bits": m["bits"], "pct": _pct(m["bits"], null_m),
+            "ranges": [[round(song_notes[0].start, 2), round(song_notes[-1].end, 2)]],
+            "song_pitches": [n.pitch for n in song_notes],
+            "ref_pitches": [p + shift for p in corp],
+            "shift": shift,
+            "note": f"{L + 1} notes with identical intervals (reference transposed {shift:+d} semitones).",
+        })
+
+    # --- recurring hooks ----------------------------------------------------
+    for h in r["hooks"][:5]:
+        findings.append({
+            "id": f"k{h['label']}", "kind": "hook", "title": f"Recurring phrase {h['label']}",
+            "who": f"{len(h['spans'])} occurrences", "source": "self-similarity",
+            "ranges": h["spans"], "song_pitches": h["pitches"],
+            "note": "The vocal line comes back to this phrase; often a chorus or refrain.",
+        })
+
+    ph = r["rhythm"]
+    data = {
+        "meta": {
+            "title": Path(audio).stem, "duration": round(f.duration, 2),
+            "key": key_name(r["tonic"], mode), "tonic": r["tonic"], "mode": mode,
+            "rel_major": rel, "tempo": round(f.tempo, 1), "group": ph["meter_from_harmonic_rhythm"],
+            "groove": ph["groove_templates"][0][1] if ph["groove_templates"] else "",
+            "n_songs": r["n_songs"], "n_tunes": r["n_tunes"],
+            "null_h": [round(float(np.percentile(null_h, q)), 1) for q in (50, 95)],
+            "null_m": [round(float(np.percentile(null_m, q)), 1) for q in (50, 99)],
+        },
+        "peaks": _peaks(audio),
+        "notes": [[round(n.start, 3), round(n.end, 3), int(n.pitch)] for n in r["notes"]],
+        "chords": [[round(s, 2), round(e, 2), PITCHES[rt] + ("m" if q == "m" else "")] for rt, q, s, e in clean],
+        "blocks": r["blocks"],
+        "findings": findings,
+    }
+    return data
+
+
+def write_viewer(audio, result, out_path: Path, audio_src=None, embed_audio=False):
+    data = build_data(audio, result)
+    if embed_audio:
+        b64 = base64.b64encode(Path(audio).read_bytes()).decode()
+        src = f"data:audio/mpeg;base64,{b64}"
+    elif audio_src is not None:
+        src = audio_src
+    else:
+        src = os.path.relpath(Path(audio).resolve(), Path(out_path).resolve().parent)
+    html = TEMPLATE.read_text()
+    payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+    html = html.replace("__DATA__", payload).replace("__AUDIO_SRC__", json.dumps(src))
+    html = html.replace("__TITLE__", data["meta"]["title"].replace("<", ""))
+    Path(out_path).write_text(html)
+    return out_path
