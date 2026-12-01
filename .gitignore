@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+# audio & large derived data (regenerable)
+data/*.mp3
+data/*.wav
+out/*.wav
+out/*.pkl
+out/*.png
+corpora/
+models/
+.sync.tgz

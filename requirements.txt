@@ -1,0 +1,12 @@
+numpy
+scipy
+librosa>=0.10
+soundfile
+music21>=9
+onnxruntime
+pretty_midi
+mir_eval
+resampy
+matplotlib
+# basic-pitch is installed with --no-deps (its numpy pin breaks on Python 3.12+):
+#   pip install --no-deps basic-pitch
