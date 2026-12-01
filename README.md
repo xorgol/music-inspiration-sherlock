@@ -52,3 +52,6 @@ Each run also writes `out/<song>.viewer.html`, a single self-contained page with
 
 Audio is referenced relatively (`../data/<song>.mp3`); if it can't load, the page offers a file picker.
 Use `--embed-audio` to inline it. Space = play/pause, ←/→ = ±5 s.
+
+The published demo (`docs/index.html`, served by GitHub Pages) is the *Valli d'ombra* viewer
+generated with `--embed-audio`, so it plays without any other files.
