@@ -102,14 +102,37 @@ function skipButton(show){
 function fail(msg){ const e = $("err"); e.hidden = false; e.textContent = `Something went wrong: ${msg}`; document.querySelectorAll("#steps li.run").forEach(l => l.classList.remove("run")); }
 
 async function decode(file){
-  const ab = await file.arrayBuffer();
-  const tmp = new OfflineAudioContext(2, 44100, 44100);
-  const buf = await tmp.decodeAudioData(ab);                       // resampled to 44.1 kHz
-  const L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : buf.getChannelData(0);
-  const off = new OfflineAudioContext(1, Math.ceil(buf.duration * 22050), 22050);
-  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
-  const mono = (await off.startRendering()).getChannelData(0);
-  return { L: Float32Array.from(L), R: Float32Array.from(R), mono: Float32Array.from(mono), duration: buf.duration };
+  const ab = await file.arrayBuffer(), errors = [];
+  const force = params.get("decode");                      // test switch: ?decode=ctx|js
+  const routes = [
+    ["offline", () => new OfflineAudioContext(2, 44100, 44100)],
+    ["realtime", () => new (window.AudioContext || window.webkitAudioContext)()],
+  ].filter(([n]) => !(force === "ctx" && n === "offline"));
+  let buf = null;
+  for (const [n, make] of routes) {
+    let ctx = null;
+    try { ctx = make(); buf = await ctx.decodeAudioData(ab.slice(0)); }
+    catch (e) { errors.push(`${n}: ${e?.name || ""} ${e?.message || e}`.trim()); }
+    finally { if (ctx && typeof ctx.close === "function" && !(ctx instanceof OfflineAudioContext)) ctx.close().catch(() => {}); }
+    if (buf) break;
+  }
+  if (!buf) throw new Error(errors.join(" · "));
+  const { resample } = await import("./app/js/dsp.js");
+  const sr = buf.sampleRate, chL = buf.getChannelData(0), chR = buf.numberOfChannels > 1 ? buf.getChannelData(1) : chL;
+  const L = sr === 44100 ? Float32Array.from(chL) : resample(chL, sr, 44100);
+  const R = chR === chL ? L : (sr === 44100 ? Float32Array.from(chR) : resample(chR, sr, 44100));
+  let mono = null;
+  if (force !== "js") try {
+    const off = new OfflineAudioContext(1, Math.ceil(buf.duration * 22050), 22050);
+    const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+    mono = Float32Array.from((await off.startRendering()).getChannelData(0));
+  } catch (e) { mono = null; }
+  if (!mono) {                                              // fallback: downmix + resample in JS
+    const m44 = new Float32Array(L.length);
+    for (let i = 0; i < L.length; i++) m44[i] = 0.5 * (L[i] + R[i]);
+    mono = resample(m44, 44100, 22050);
+  }
+  return { L, R: R === L ? Float32Array.from(L) : R, mono, duration: buf.duration };
 }
 
 async function analyse(file){
@@ -117,7 +140,8 @@ async function analyse(file){
   setupSteps(sep);
   progress("corpora", 0, "decoding audio");
   let audio;
-  try { audio = await decode(file); } catch (e) { return fail("this browser could not decode the file. Try an MP3 or WAV."); }
+  try { audio = await decode(file); }
+  catch (e) { console.error(e); return fail(`this browser could not decode the file (${e?.message || e}). Try another browser, or convert it to WAV.`); }
   if (audio.duration > 900) return fail("the file is longer than 15 minutes; please use a shorter excerpt.");
   const worker = new Worker(new URL("./app/js/worker.js", location.href), { type: "module" });
   currentWorker = worker;
