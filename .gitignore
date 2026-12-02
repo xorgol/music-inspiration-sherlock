@@ -12,3 +12,4 @@ out/*.png
 docs/_vendor
 .DS_Store
 Claude outputs/
+.venv/

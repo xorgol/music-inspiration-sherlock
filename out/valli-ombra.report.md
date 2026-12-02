@@ -6,8 +6,8 @@ Reference corpora: 42,311 chord-annotated songs (ChoCo) and 14,223 symbolic melo
 
 ## Summary
 
-- **Harmony:** built from modal-minor loops (F – C – Bb, F – C – Dm, Bb – C – Dm). The least common loop it leans on is **bIII – bVII – bVI – i** (F – C – Bb – Dm), found in 0.09% of corpus songs, e.g. Just Can't Wait — The J. Geils Band, "SUCH A LITTLE THING . . . ." — Boorer. No single song shares an unusually specific progression with it (best whole-song matches sit at the 90th percentile of random excerpts).
-- **Melody:** 4 of 28 vocal phrases beat the 99th percentile of the controls, and only barely, so no tune in the corpus is clearly quoted. The closest relatives are mostly in oneills1850, essenFolksong, which suggests a stylistic (folk-modal, stepwise, descending to the tonic) kinship rather than a borrowing.
+- **Harmony:** built from modal-minor loops (F – C – Bb, F – C – Dm, Bb – C – Dm). The least common loop it leans on is **bIII – bVII – bVI – i** (F – C – Bb – Dm), found in 0.09% of corpus songs, e.g. Just Can't Wait — The J. Geils Band, "SUCH A LITTLE THING . . . ." — Boorer. No single song shares an unusually specific progression with it (best whole-song matches sit at the 94th percentile of random excerpts).
+- **Melody:** 4 of 28 vocal phrases beat the 99th percentile of the controls, and only barely, so no tune in the corpus is clearly quoted. The closest relatives are mostly in essenFolksong, oneills1850, which suggests a stylistic (folk-modal, stepwise, descending to the tonic) kinship rather than a borrowing.
 - **Rhythm:** 6/8 'Celtic' / Irish-jig rock (kick 1&4, snare 4) is the closest idiomatic groove.
 
 ## Structure
@@ -35,25 +35,25 @@ Chord loops the song cycles through, and how common each is across the corpus (s
 |---|---|---|---|---|
 | bIII – bVII – bVI | F – C – Bb | 33 | 2.00% (848) | (Sittin' On) The Dock Of The Bay — Otis Redding; 01_-_Two_of_Us — The Beatles; 03_-_Flying — The Beatles; 04_-_Chains — The Beatles |
 | bIII – bVII – i | F – C – Dm | 27 | 0.20% (86) | 09 Who Wants To Live Forever — Queen; 11_-_All_You_Need_Is_Love — The Beatles; All You Need Is Love — The Beatles; Who Wants To Live Forever — Queen |
-| bVI – bVII – i | Bb – C – Dm | 23 | 0.81% (343) | 05_-_Octopus's_Garden — The Beatles; Every Breath You Take — The Police; Go Your Own Way — Fleetwood Mac; Hallelujah — Jeff Buckley |
-| bVI – i – bVII | Bb – Dm – C | 20 | 0.45% (191) | Fast Car — Tracy Chapman; Got It Made — Crosby Stills and Nash; Hot Fudge — Robbie Williams; If I Could Turn Back Time — Cher |
+| bVI – bVII – i | Bb – C – Dm | 23 | 0.81% (344) | 05_-_Octopus's_Garden — The Beatles; Every Breath You Take — The Police; Go Your Own Way — Fleetwood Mac; Hallelujah — Jeff Buckley |
+| bVI – i – bVII | Bb – Dm – C | 20 | 0.45% (192) | Fast Car — Tracy Chapman; Got It Made — Crosby Stills and Nash; Hot Fudge — Robbie Williams; If I Could Turn Back Time — Cher |
 | iv – i – bVII | Gm – Dm – C | 13 | 0.11% (47) | Lucky Man — Emerson, Lake & Palmer; 2 İleri 1 Geri — Doğulu Kenan; Above All Else — City Harvest Church; All That She Wants — Bass Ace Of |
 | bIII – bVII – bVI – i | F – C – Bb – Dm | 12 | 0.09% (36) | Just Can't Wait — The J. Geils Band; "SUCH A LITTLE THING . . . ." — Boorer; Admirable — D'Clario Christine; Adoremos — Jesus Worship Center |
-| bIII – bVII – i – bVI | F – C – Dm – Bb | 10 | 1.07% (452) | Hey Stoopid — Alice Cooper; I Want You To Want Me — Cheap Trick; I m Goin Down — Bruce Springsteen; With Or Without You — U2 |
-| bVI – I – bVII | Bb – D – C | 8 | 0.04% (16) | Blue Lights (Jorja Smith) — Smith-Joyce-Bonnet-Romanelli-Rascal-Detnon; Bo Czasem — Kayah; Burning Love — Composer Unknown; En Vela — Fuga La |
+| bIII – bVII – i – bVI | F – C – Dm – Bb | 10 | 1.07% (451) | Hey Stoopid — Alice Cooper; I Want You To Want Me — Cheap Trick; I m Goin Down — Bruce Springsteen; With Or Without You — U2 |
+| bVI – I – bVII | Bb – D – C | 8 | 0.04% (15) | Blue Lights (Jorja Smith) — Smith-Joyce-Bonnet-Romanelli-Rascal-Detnon; Bo Czasem — Kayah; Burning Love — Composer Unknown; En Vela — Fuga La |
 
-**Closest harmonic relatives (whole song).** Evidence is the surprisal (bits) of the passages shared with each song. Random corpus excerpts reach 40 bits on median and 69 bits at the 95th percentile, so only scores well above that mean much.
+**Closest harmonic relatives (whole song).** Evidence is the surprisal (bits) of the passages shared with each song. Random corpus excerpts reach 40 bits on median and 63 bits at the 95th percentile, so only scores well above that mean much.
 
 | Song | Artist | Evidence (bits) | Longest shared passage |
 |---|---|---|---|
-| Malandragem | Eller Cássia | 61.2 (90th pct) | i – bVII – iv – i – bVII – iv – i – bVII – bVI – i |
-| Everytime We Touch | Cascada | 60.1 (88th pct) | bVII – i – bVI – bVII – i – bVI – bIII – bVII – i – bIII – bVII – bVI |
-| Imparable | Torres Tommy | 57.5 (85th pct) | bVI – bVII – iv – i – bVII – iv – i – bVII – bVI |
-| Bring Me To Life | Evanescence | 55.2 (84th pct) | bVII – i – bIII – bVII – i – bVI – bVII – i – bVI – bVII – i – bVII |
-| Lesson Learned | Keys Alicia | 55.1 (84th pct) | i – bVII – iv – i – bVII – iv – i – bVII – bVI |
-| Another Day In Paradise | Collins Phil | 55.1 (84th pct) | i – bVII – iv – i – bVII – iv – i – bVII – bVI |
-| Al Que Está Sentado | Brunet Marcos | 52.1 (80th pct) | bIII – bVII – i – bIII – bVII – bVI – bVII – i – bVII – i – bIII |
-| Que Se Abra El Cielo 1 | Christine D'Clario Marcos Brunet | 50.3 (78th pct) | i – bVI – bVII – i – bVII – i – bVI – bIII – bVII – i |
+| Malandragem | Eller Cássia | 61.1 (94th pct) | i – bVII – iv – i – bVII – iv – i – bVII – bVI – i |
+| Everytime We Touch | Cascada | 60.1 (94th pct) | bVII – i – bVI – bVII – i – bVI – bIII – bVII – i – bIII – bVII – bVI |
+| Imparable | Torres Tommy | 57.4 (91th pct) | bVI – bVII – iv – i – bVII – iv – i – bVII – bVI |
+| Bring Me To Life | Evanescence | 55.2 (90th pct) | bVII – i – bIII – bVII – i – bVI – bVII – i – bVI – bVII – i – bVII |
+| Lesson Learned | Keys Alicia | 55.1 (90th pct) | i – bVII – iv – i – bVII – iv – i – bVII – bVI |
+| Another Day In Paradise | Collins Phil | 55.1 (90th pct) | i – bVII – iv – i – bVII – iv – i – bVII – bVI |
+| Al Que Está Sentado | Brunet Marcos | 52.0 (84th pct) | bIII – bVII – i – bIII – bVII – bVI – bVII – i – bVII – i – bIII |
+| Que Se Abra El Cielo | Christine D'Clario Marcos Brunet | 50.3 (84th pct) | i – bVI – bVII – i – bVII – i – bVI – bIII – bVII – i |
 
 **By section** (top matches above the null's 95th percentile):
 

@@ -85,6 +85,48 @@
     50,
     50
    ],
+   "notes": [
+    [
+     0.0,
+     0.267,
+     53
+    ],
+    [
+     0.534,
+     0.29,
+     53
+    ],
+    [
+     0.906,
+     0.313,
+     55
+    ],
+    [
+     1.289,
+     0.348,
+     57
+    ],
+    [
+     2.078,
+     0.151,
+     53
+    ],
+    [
+     2.229,
+     0.139,
+     52
+    ],
+    [
+     2.38,
+     0.232,
+     50
+    ],
+    [
+     2.821,
+     0.372,
+     50
+    ]
+   ],
    "label": "M1"
   },
   {
@@ -114,6 +156,58 @@
     69,
     67
    ],
+   "notes": [
+    [
+     0.0,
+     0.139,
+     58
+    ],
+    [
+     0.232,
+     0.128,
+     65
+    ],
+    [
+     0.36,
+     0.151,
+     70
+    ],
+    [
+     0.964,
+     0.499,
+     70
+    ],
+    [
+     1.486,
+     0.139,
+     69
+    ],
+    [
+     1.649,
+     0.255,
+     65
+    ],
+    [
+     2.38,
+     0.232,
+     69
+    ],
+    [
+     2.612,
+     0.139,
+     70
+    ],
+    [
+     2.833,
+     0.232,
+     69
+    ],
+    [
+     3.065,
+     0.186,
+     67
+    ]
+   ],
    "label": "M2"
   },
   {
@@ -140,6 +234,48 @@
     67,
     69,
     67
+   ],
+   "notes": [
+    [
+     0.0,
+     0.128,
+     67
+    ],
+    [
+     0.569,
+     0.43,
+     70
+    ],
+    [
+     1.115,
+     0.128,
+     69
+    ],
+    [
+     1.254,
+     0.313,
+     67
+    ],
+    [
+     1.625,
+     0.418,
+     65
+    ],
+    [
+     2.287,
+     0.255,
+     67
+    ],
+    [
+     2.566,
+     0.163,
+     69
+    ],
+    [
+     2.752,
+     0.279,
+     67
+    ]
    ],
    "label": "M3"
   },
@@ -170,6 +306,63 @@
     67,
     64,
     62
+   ],
+   "notes": [
+    [
+     0.0,
+     0.139,
+     64
+    ],
+    [
+     0.139,
+     0.255,
+     65
+    ],
+    [
+     0.557,
+     0.418,
+     65
+    ],
+    [
+     1.3,
+     0.163,
+     65
+    ],
+    [
+     1.672,
+     0.128,
+     62
+    ],
+    [
+     1.834,
+     0.139,
+     60
+    ],
+    [
+     2.276,
+     0.325,
+     65
+    ],
+    [
+     2.833,
+     0.267,
+     67
+    ],
+    [
+     3.622,
+     0.151,
+     67
+    ],
+    [
+     3.773,
+     0.325,
+     64
+    ],
+    [
+     4.679,
+     0.186,
+     62
+    ]
    ],
    "label": "M4"
   },
@@ -205,6 +398,88 @@
     70,
     70,
     70
+   ],
+   "notes": [
+    [
+     0.0,
+     0.163,
+     64
+    ],
+    [
+     0.163,
+     0.244,
+     65
+    ],
+    [
+     0.639,
+     0.186,
+     65
+    ],
+    [
+     1.382,
+     0.197,
+     70
+    ],
+    [
+     1.741,
+     0.174,
+     69
+    ],
+    [
+     1.927,
+     0.499,
+     65
+    ],
+    [
+     2.508,
+     0.139,
+     65
+    ],
+    [
+     2.902,
+     0.279,
+     67
+    ],
+    [
+     3.216,
+     0.186,
+     69
+    ],
+    [
+     3.611,
+     0.186,
+     67
+    ],
+    [
+     3.808,
+     0.151,
+     65
+    ],
+    [
+     3.959,
+     0.325,
+     64
+    ],
+    [
+     4.447,
+     0.128,
+     64
+    ],
+    [
+     4.772,
+     0.186,
+     70
+    ],
+    [
+     5.166,
+     0.151,
+     70
+    ],
+    [
+     5.526,
+     0.499,
+     70
+    ]
    ],
    "label": "M5"
   },
@@ -257,6 +532,168 @@
     52,
     50
    ],
+   "notes": [
+    [
+     0.0,
+     0.128,
+     70
+    ],
+    [
+     0.209,
+     0.255,
+     70
+    ],
+    [
+     0.813,
+     0.604,
+     70
+    ],
+    [
+     1.416,
+     0.163,
+     69
+    ],
+    [
+     1.614,
+     0.313,
+     65
+    ],
+    [
+     2.299,
+     0.232,
+     69
+    ],
+    [
+     2.531,
+     0.197,
+     70
+    ],
+    [
+     2.763,
+     0.174,
+     69
+    ],
+    [
+     2.961,
+     0.221,
+     67
+    ],
+    [
+     3.413,
+     0.221,
+     67
+    ],
+    [
+     3.692,
+     0.151,
+     65
+    ],
+    [
+     3.843,
+     0.163,
+     64
+    ],
+    [
+     4.505,
+     0.743,
+     62
+    ],
+    [
+     5.445,
+     0.279,
+     62
+    ],
+    [
+     5.84,
+     0.36,
+     60
+    ],
+    [
+     6.2,
+     0.337,
+     58
+    ],
+    [
+     6.745,
+     0.36,
+     60
+    ],
+    [
+     7.105,
+     0.139,
+     58
+    ],
+    [
+     7.523,
+     0.801,
+     55
+    ],
+    [
+     8.591,
+     0.128,
+     57
+    ],
+    [
+     9.079,
+     0.604,
+     58
+    ],
+    [
+     9.822,
+     0.163,
+     60
+    ],
+    [
+     9.985,
+     0.313,
+     58
+    ],
+    [
+     10.577,
+     0.128,
+     57
+    ],
+    [
+     10.937,
+     0.128,
+     53
+    ],
+    [
+     11.18,
+     0.441,
+     53
+    ],
+    [
+     11.633,
+     0.383,
+     55
+    ],
+    [
+     12.074,
+     0.151,
+     57
+    ],
+    [
+     12.295,
+     0.488,
+     55
+    ],
+    [
+     12.783,
+     0.244,
+     53
+    ],
+    [
+     13.026,
+     0.557,
+     52
+    ],
+    [
+     13.758,
+     0.58,
+     50
+    ]
+   ],
    "label": "M6"
   },
   {
@@ -293,6 +730,98 @@
     60,
     58,
     55
+   ],
+   "notes": [
+    [
+     0.0,
+     0.197,
+     58
+    ],
+    [
+     0.673,
+     0.453,
+     58
+    ],
+    [
+     1.161,
+     0.128,
+     57
+    ],
+    [
+     1.347,
+     0.337,
+     65
+    ],
+    [
+     2.043,
+     0.209,
+     69
+    ],
+    [
+     2.252,
+     0.186,
+     70
+    ],
+    [
+     2.45,
+     0.267,
+     69
+    ],
+    [
+     2.717,
+     0.174,
+     67
+    ],
+    [
+     3.135,
+     0.232,
+     67
+    ],
+    [
+     3.413,
+     0.151,
+     65
+    ],
+    [
+     3.564,
+     0.139,
+     64
+    ],
+    [
+     4.261,
+     0.743,
+     62
+    ],
+    [
+     5.178,
+     0.221,
+     62
+    ],
+    [
+     5.492,
+     0.383,
+     60
+    ],
+    [
+     5.898,
+     0.348,
+     58
+    ],
+    [
+     6.513,
+     0.302,
+     60
+    ],
+    [
+     6.815,
+     0.128,
+     58
+    ],
+    [
+     7.256,
+     0.789,
+     55
+    ]
    ],
    "label": "M7"
   }
@@ -336,8 +865,8 @@
    "roman": "bVI \u2013 bVII \u2013 i",
    "chords": "Bb \u2013 C \u2013 Dm",
    "count": 23,
-   "corpus_share": 0.008106638935501407,
-   "corpus_songs": 343,
+   "corpus_share": 0.00813027345134835,
+   "corpus_songs": 344,
    "examples": [
     "05_-_Octopus's_Garden \u2014 The Beatles",
     "Every Breath You Take \u2014 The Police",
@@ -353,8 +882,8 @@
    "roman": "bVI \u2013 i \u2013 bVII",
    "chords": "Bb \u2013 Dm \u2013 C",
    "count": 20,
-   "corpus_share": 0.004514192526766089,
-   "corpus_songs": 191,
+   "corpus_share": 0.004537827042613032,
+   "corpus_songs": 192,
    "examples": [
     "Fast Car \u2014 Tracy Chapman",
     "Got It Made \u2014 Crosby Stills and Nash",
@@ -404,8 +933,8 @@
    "roman": "bIII \u2013 bVII \u2013 i \u2013 bVI",
    "chords": "F \u2013 C \u2013 Dm \u2013 Bb",
    "count": 10,
-   "corpus_share": 0.01068280116281818,
-   "corpus_songs": 452,
+   "corpus_share": 0.010659166646971236,
+   "corpus_songs": 451,
    "examples": [
     "Hey Stoopid \u2014 Alice Cooper",
     "I Want You To Want Me \u2014 Cheap Trick",
@@ -421,8 +950,8 @@
    "roman": "bVI \u2013 I \u2013 bVII",
    "chords": "Bb \u2013 D \u2013 C",
    "count": 8,
-   "corpus_share": 0.00037815225355108603,
-   "corpus_songs": 16,
+   "corpus_share": 0.00035451773770414315,
+   "corpus_songs": 15,
    "examples": [
     "Blue Lights (Jorja Smith) \u2014 Smith-Joyce-Bonnet-Romanelli-Rascal-Detnon",
     "Bo Czasem \u2014 Kayah",
@@ -430,14 +959,14 @@
     "En Vela \u2014 Fuga La",
     "Estoy Bien_01 \u2014 P\u00fablico Dominio | Vers: Golluscio",
     "La Historia Se Repite \u2014 Reincidentes",
-    "Let God Arise \u2014 Tomlin Chris",
-    "Like A Drum \u2014 Sebastian Guy"
+    "Like A Drum \u2014 Sebastian Guy",
+    "NG: No Other Choice \u2014 NG"
    ]
   }
  ],
  "harmony_whole": [
   {
-   "evidence_bits": 61.2,
+   "evidence_bits": 61.1,
    "best_bits": 36.6,
    "length": 10,
    "q_start": 70,
@@ -457,7 +986,7 @@
    "artist": "Eller C\u00e1ssia",
    "partition": "ireal-pro",
    "key": "E-",
-   "idx": 20269
+   "idx": 5517
   },
   {
    "evidence_bits": 60.1,
@@ -482,10 +1011,10 @@
    "artist": "Cascada",
    "partition": "ireal-pro",
    "key": "Ab",
-   "idx": 25886
+   "idx": 2899
   },
   {
-   "evidence_bits": 57.5,
+   "evidence_bits": 57.4,
    "best_bits": 32.1,
    "length": 9,
    "q_start": 114,
@@ -504,7 +1033,7 @@
    "artist": "Torres Tommy",
    "partition": "ireal-pro",
    "key": "C",
-   "idx": 23444
+   "idx": 7004
   },
   {
    "evidence_bits": 55.2,
@@ -529,7 +1058,7 @@
    "artist": "Evanescence",
    "partition": "ireal-pro",
    "key": "E-",
-   "idx": 14993
+   "idx": 8263
   },
   {
    "evidence_bits": 55.1,
@@ -551,7 +1080,7 @@
    "artist": "Keys Alicia",
    "partition": "ireal-pro",
    "key": "A",
-   "idx": 19770
+   "idx": 21752
   },
   {
    "evidence_bits": 55.1,
@@ -573,10 +1102,10 @@
    "artist": "Collins Phil",
    "partition": "ireal-pro",
    "key": "E-",
-   "idx": 11670
+   "idx": 19074
   },
   {
-   "evidence_bits": 52.1,
+   "evidence_bits": 52.0,
    "best_bits": 31.5,
    "length": 11,
    "q_start": 1,
@@ -597,7 +1126,7 @@
    "artist": "Brunet Marcos",
    "partition": "ireal-pro",
    "key": "C",
-   "idx": 3427
+   "idx": 5811
   },
   {
    "evidence_bits": 50.3,
@@ -616,11 +1145,11 @@
     "5M",
     "6m"
    ],
-   "title": "Que Se Abra El Cielo 1",
+   "title": "Que Se Abra El Cielo",
    "artist": "Christine D'Clario Marcos Brunet",
    "partition": "ireal-pro",
    "key": "Bb",
-   "idx": 13565
+   "idx": 16923
   },
   {
    "evidence_bits": 50.1,
@@ -641,7 +1170,7 @@
    "artist": "Norah Jones and Mavis Staples",
    "partition": "ireal-pro",
    "key": "A",
-   "idx": 21288
+   "idx": 13512
   },
   {
    "evidence_bits": 50.1,
@@ -664,10 +1193,10 @@
    "artist": "Kurstin Adele-Greg",
    "partition": "ireal-pro",
    "key": "F-",
-   "idx": 6251
+   "idx": 9350
   }
  ],
- "harmony_null_p95": 68.785,
+ "harmony_null_p95": 62.95499999999999,
  "melody_null_p99": 25.097999999999974,
  "melody_matches": [
   {
@@ -684,7 +1213,7 @@
      "bits": 12.4,
      "notes": 6,
      "q_start": 0,
-     "c_start": 17,
+     "c_start": 4,
      "intervals": [
       2,
       2,
@@ -692,11 +1221,11 @@
       -1,
       -2
      ],
-     "title": "The Humors of Winter.",
+     "title": "La Belle Catherine",
      "composer": "",
-     "collection": "oneills1850",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/0900-0950.abc",
-     "idx": 11269
+     "collection": "miscFolk",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/miscFolk/americanfifeopus.abc",
+     "idx": 10241
     }
    ]
   },
@@ -727,7 +1256,7 @@
      "title": "The Bucks of Oranmore",
      "composer": "",
      "collection": "oneills1850",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/1176-1275.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/oneills1850/1176-1275.abc",
      "idx": 11993
     }
    ]
@@ -759,7 +1288,7 @@
      "title": "Dandy Denny Cronin",
      "composer": "",
      "collection": "oneills1850",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/1376-1475.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/oneills1850/1376-1475.abc",
      "idx": 12259
     }
    ]
@@ -792,7 +1321,7 @@
      "title": "GESTERN BRUEDER KOENNT IHRS GLAUBEN",
      "composer": "",
      "collection": "essenFolksong",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/boehme10.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/essenFolksong/boehme10.abc",
      "idx": 3752
     }
    ]
@@ -826,7 +1355,7 @@
      "title": "opus18no3",
      "composer": "L van Beethoven",
      "collection": "beethoven",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/beethoven/opus18no3.mxl",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/beethoven/opus18no3.mxl",
      "idx": 1627
     }
    ]
@@ -863,7 +1392,7 @@
      "title": "Welcome to Cork",
      "composer": "",
      "collection": "oneills1850",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/0732-0758_mh.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/oneills1850/0732-0758_mh.abc",
      "idx": 11413
     }
    ]
@@ -895,7 +1424,7 @@
      "title": "Dundee Volunteers March.",
      "composer": "",
      "collection": "airdsAirs",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/airdsAirs/book5.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/airdsAirs/book5.abc",
      "idx": 3
     }
    ]
@@ -928,7 +1457,7 @@
      "title": "The Enchanted Valley",
      "composer": "",
      "collection": "oneills1850",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/0001-0050.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/oneills1850/0001-0050.abc",
      "idx": 10497
     }
    ]
@@ -962,7 +1491,7 @@
      "title": "Der Hammerschmiedssohn",
      "composer": "",
      "collection": "essenFolksong",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/ballad40.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/essenFolksong/ballad40.abc",
      "idx": 2062
     }
    ]
@@ -994,7 +1523,7 @@
      "title": "BLAEH SCHAEFCHEN BLAEH",
      "composer": "",
      "collection": "essenFolksong",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/kinder0.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/essenFolksong/kinder0.abc",
      "idx": 8763
     }
    ]
@@ -1030,7 +1559,7 @@
      "title": "UND MIT DEN HAENDEN KLAPP",
      "composer": "",
      "collection": "essenFolksong",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/erk30.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/essenFolksong/erk30.abc",
      "idx": 5434
     }
    ]
@@ -1062,7 +1591,7 @@
      "title": "WENN ICH AN DEN LETZTEN ABEND GEDENNCK",
      "composer": "",
      "collection": "essenFolksong",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/erk10.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/essenFolksong/erk10.abc",
      "idx": 4961
     }
    ]
@@ -1098,7 +1627,7 @@
      "title": "Jackson over the water, 1780.",
      "composer": "",
      "collection": "airdsAirs",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/airdsAirs/book6.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/airdsAirs/book6.abc",
      "idx": 330
     }
    ]
@@ -1155,7 +1684,7 @@
      "title": "Gerstebinden",
      "composer": "",
      "collection": "essenFolksong",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/ballad60.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/essenFolksong/ballad60.abc",
      "idx": 2325
     }
    ]
@@ -1187,7 +1716,7 @@
      "title": "The Traveller",
      "composer": "",
      "collection": "oneills1850",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/1476-1555.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/oneills1850/1476-1555.abc",
      "idx": 12288
     }
    ]
@@ -1221,7 +1750,7 @@
      "title": "DAS SCHIFF STREICHT DURCH DIE WELLEN",
      "composer": "",
      "collection": "essenFolksong",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/boehme20.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/essenFolksong/boehme20.abc",
      "idx": 4100
     }
    ]
@@ -1253,7 +1782,7 @@
      "title": "Mr. P.P. Shirreff's Favorite.",
      "composer": "",
      "collection": "airdsAirs",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/airdsAirs/book5.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/airdsAirs/book5.abc",
      "idx": 15
     }
    ]
@@ -1290,7 +1819,7 @@
      "title": "Jerman Weizers Frau",
      "composer": "",
      "collection": "essenFolksong",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/ballad50.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/essenFolksong/ballad50.abc",
      "idx": 2179
     }
    ]
@@ -1324,7 +1853,7 @@
      "title": "Lady Day",
      "composer": "",
      "collection": "oneills1850",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/1556-1624.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/oneills1850/1556-1624.abc",
      "idx": 11802
     }
    ]
@@ -1354,7 +1883,7 @@
      "title": "NU WOLLE GOTT DASS UNSER GSANG",
      "composer": "",
      "collection": "essenFolksong",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/essenFolksong/erk30.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/essenFolksong/erk30.abc",
      "idx": 6016
     }
    ]
@@ -1399,7 +1928,7 @@
      "title": "Paddy O'Rafferty's -- Jig",
      "composer": "",
      "collection": "ryansMammoth",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/ryansMammoth/PaddyORaffertysJig.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/ryansMammoth/PaddyORaffertysJig.abc",
      "idx": 13311
     }
    ]
@@ -1435,8 +1964,8 @@
      "title": "The Buffoon Dance.",
      "composer": "",
      "collection": "airdsAirs",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/airdsAirs/book2.abc",
-     "idx": 994
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/airdsAirs/book2.abc",
+     "idx": 1014
     }
    ]
   },
@@ -1486,7 +2015,7 @@
      "title": "My Pretty Mary",
      "composer": "",
      "collection": "oneills1850",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/0101-0200.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/oneills1850/0101-0200.abc",
      "idx": 10621
     }
    ]
@@ -1518,7 +2047,7 @@
      "title": "JOHN WHITE",
      "composer": "",
      "collection": "oneills1850",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/oneills1850/0301-0350.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/oneills1850/0301-0350.abc",
      "idx": 10816
     }
    ]
@@ -1564,7 +2093,7 @@
      "title": "Paddy O'Rafferty's -- Jig",
      "composer": "",
      "collection": "ryansMammoth",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/ryansMammoth/PaddyORaffertysJig.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/ryansMammoth/PaddyORaffertysJig.abc",
      "idx": 13311
     }
    ]
@@ -1596,8 +2125,8 @@
      "title": "Moll Shurkie's -- Jig",
      "composer": "",
      "collection": "ryansMammoth",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/ryansMammoth/MollShurkiesJig.abc",
-     "idx": 13187
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/ryansMammoth/MollShurkiesJig.abc",
+     "idx": 13191
     }
    ]
   },
@@ -1632,8 +2161,8 @@
      "title": "madrigal.3.13",
      "composer": "",
      "collection": "monteverdi",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/monteverdi/madrigal.3.13.mxl",
-     "idx": 10389
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/monteverdi/madrigal.3.13.mxl",
+     "idx": 10204
     }
    ]
   },
@@ -1690,7 +2219,7 @@
      "title": "Paddy O'Rafferty's -- Jig",
      "composer": "",
      "collection": "ryansMammoth",
-     "file": "/usr/local/lib/python3.13/dist-packages/music21/corpus/ryansMammoth/PaddyORaffertysJig.abc",
+     "file": "/Users/adriano/Developer/music-inspiration-sherlock/.venv/lib/python3.12/site-packages/music21/corpus/ryansMammoth/PaddyORaffertysJig.abc",
      "idx": 13311
     }
    ]
