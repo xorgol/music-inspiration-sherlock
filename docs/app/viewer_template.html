@@ -85,6 +85,7 @@ ul.ex{margin:6px 0;padding-left:18px}
 <span id="time">0:00 / 0:00</span>
 <button id="synth" aria-pressed="false" title="Play the transcribed notes with a synth during playback">♪ Transcription: off</button>
 <div class="seg" id="stems" role="group" aria-label="Listen to" hidden><span>Listen to</span><button data-stem="mix" aria-pressed="true">Mix</button><button data-stem="vocals" aria-pressed="false" title="The separated vocal stem">Vocals</button><button data-stem="instrumental" aria-pressed="false" title="The mix with the vocals removed">Instrumental</button></div>
+<div class="seg" id="stemdl" role="group" aria-label="Download stems" hidden><span>⤓ Download</span><button data-dl="vocals" title="Save the separated vocal stem">Vocals</button><button data-dl="instrumental" title="Save the instrumental stem">Instrumental</button></div>
 <label class="file" id="filelab" hidden>Load the audio file<input type="file" id="file" accept="audio/*"></label>
 <div class="chips" id="chips"></div>
 </div>
@@ -104,7 +105,7 @@ ul.ex{margin:6px 0;padding-left:18px}
 {
 const D = __DATA__;
 const AUDIO_SRC = __AUDIO_SRC__;
-const STEMS = __STEMS__;   // {vocals, instrumental} audio URLs, or null
+const STEMS = typeof __STEMS__ === "undefined" ? null : __STEMS__;   // {vocals, instrumental} audio URLs, or null
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
@@ -429,7 +430,15 @@ function setStem(k, force){
   au.addEventListener("loadedmetadata", () => { au.currentTime = Math.min(pos, au.duration || pos); if (wasPlaying) au.play().catch(() => {}); }, { once: true });
   au.src = src;
 }
+function saveStem(k){
+  const src = STEMS[k], ext = src.startsWith("data:audio/mpeg") ? "mp3" : (src.match(/^[^:?#]+\.(\w+)(?:[?#]|$)/)?.[1] || "wav");
+  const a = document.createElement("a"); a.href = src; a.download = `${D.meta.title}.${k}.${ext}`.replace(/[\/:*?"<>|]+/g, "_");
+  document.body.appendChild(a); a.click(); a.remove();
+}
 if (STEMS && (STEMS.vocals || STEMS.instrumental)){
+  $("stemdl").hidden = false;
+  document.querySelectorAll("#stemdl button").forEach(b => { if (!STEMS[b.dataset.dl]) b.disabled = true; });
+  $("stemdl").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) saveStem(b.dataset.dl); });
   $("stems").hidden = false;
   document.querySelectorAll("#stems button").forEach(b => { if (b.dataset.stem !== "mix" && !STEMS[b.dataset.stem]) b.disabled = true; });
   $("stems").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) setStem(b.dataset.stem); });

@@ -54,6 +54,8 @@ Both versions show their results in the same single-page viewer (`sherlock/viewe
   It scrolls with playback and can be dragged and zoomed;
 - **Listen to: Mix / Vocals / Instrumental**: switches playback between the original recording and
   the two separated stems. Position and play/pause are kept. It appears only when vocal separation ran;
+- **Download: Vocals / Instrumental**: saves either stem as a file (WAV from the web app, MP3 from an
+  `--embed-audio` page, the linked WAV otherwise);
 - *Transcription*: plays the transcribed melody (and optionally the chords) on a synth alongside the audio;
 - a findings list (harmonic relatives, melodic relatives, recurring phrases, less common loops) with
   each one's strength against the null distribution. Selecting one highlights it and opens a
@@ -130,9 +132,9 @@ First result: [*Valli d'ombra*](out/valli-ombra.report.md).
 Open https://xorgol.github.io/music-inspiration-sherlock/ and drop in an MP3, WAV, FLAC, OGG or
 M4A file (up to 15 minutes). Every step runs in the browser, in a Web Worker. When it finishes,
 the results open in the same viewer the Python version writes. **Download this page** saves them
-as one HTML file with the original audio embedded. **Vocals (WAV)** and **Instrumental (WAV)** download
-the separated stems. You can also hear them in the viewer, but they aren't embedded in the
-downloaded page, which would make it about 28 MB bigger per minute of audio. There is also an [example analysis](https://xorgol.github.io/music-inspiration-sherlock/demo/valli-ombra.html).
+as one HTML file with the original audio embedded. The separated stems can be played and
+downloaded (as WAV) from the viewer, but they aren't embedded in the downloaded page, which would
+make it about 28 MB bigger per minute of audio. Save them separately if you want to keep them. There is also an [example analysis](https://xorgol.github.io/music-inspiration-sherlock/demo/valli-ombra.html).
 
 **Speed.** Vocal separation is the slow step, and it's optional (*Separate the vocals first*
 checkbox). With a GPU (WebGPU in Chrome or Edge), a 4-minute song takes a minute or two.
