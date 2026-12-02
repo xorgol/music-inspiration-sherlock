@@ -4,7 +4,19 @@ import * as X from "./match.js";
 import { resample, percentile, median } from "./dsp.js";
 import { fetchWithProgress, makeSession, separate } from "./separate.js";
 
-const post = (type, payload) => self.postMessage({ type, ...payload });
+const post = (type, payload, transfer = []) => self.postMessage({ type, ...payload }, transfer);
+
+// 16-bit PCM stereo WAV, for listening to (and downloading) the separated stems
+function wav16(chL, chR, sr) {
+  const n = chL.length, buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf);
+  const str = (o, x) => { for (let i = 0; i < x.length; i++) v.setUint8(o + i, x.charCodeAt(i)); };
+  str(0, "RIFF"); v.setUint32(4, 36 + n * 4, true); str(8, "WAVEfmt "); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 4, true);
+  v.setUint16(32, 4, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, n * 4, true);
+  const q = x => Math.max(-32768, Math.min(32767, Math.round(x * 32767)));
+  for (let i = 0, o = 44; i < n; i++, o += 4) { v.setInt16(o, q(chL[i]), true); v.setInt16(o + 2, q(chR[i]), true); }
+  return buf;
+}
 const step = (id, frac, detail = "") => post("progress", { id, frac, detail });
 
 let corpora = null;
@@ -29,7 +41,7 @@ async function run({ name, mono, L, R, options }) {
   const C = await loadCorpora(options.dataBase);
 
   // 1. vocal separation ----------------------------------------------------
-  let voc = null, inst = null, providers = null;
+  let voc = null, inst = null, providers = null, stems = null;
   if (options.separate && L) {
     step("model", 0, "downloading 67 MB (once; cached afterwards)");
     const bytes = await fetchWithProgress(options.modelUrl, (f, d) => step("model", f, d));
@@ -50,6 +62,9 @@ async function run({ name, mono, L, R, options }) {
     if (!sepRes) step("separate", 1, "skipped: using the full mix");
     else {
       const { vocL, vocR } = sepRes, v44 = new Float32Array(vocL.length);
+      const instL = new Float32Array(vocL.length), instR = new Float32Array(vocL.length);
+      for (let i = 0; i < vocL.length; i++) { instL[i] = L[i] - vocL[i]; instR[i] = R[i] - vocR[i]; }
+      stems = { vocals: wav16(vocL, vocR, 44100), instrumental: wav16(instL, instR, 44100) };
       for (let i = 0; i < v44.length; i++) v44[i] = 0.5 * (vocL[i] + vocR[i]);
       voc = resample(v44, 44100, F.SR).subarray(0, mono.length);
       inst = new Float32Array(mono.length);
@@ -176,7 +191,7 @@ async function run({ name, mono, L, R, options }) {
   };
   const summary = { key: data.meta.key, tempo, rhythm, loops: loops.map(({ loop, ...l }) => l), whole, hooks,
     raw_chords: chords.map(c => [r2(c.start), r2(c.end), c.label]), n_notes: notes.length };
-  post("done", { data, summary });
+  post("done", { data, summary, stems }, stems ? [stems.vocals, stems.instrumental] : []);
 }
 
 let skipRequested = false;

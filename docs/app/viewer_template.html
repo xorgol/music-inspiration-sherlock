@@ -28,6 +28,11 @@ button:focus-visible,.file:focus-within{outline:3px solid var(--play);outline-of
 #play{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:104px;justify-content:center}
 .file input{position:absolute;width:1px;height:1px;opacity:0}
 #time{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg span{font:500 14px Inter;color:var(--mute);padding:0 10px;display:flex;align-items:center;background:var(--paper)}
+.seg button{border:0;border-left:1px solid var(--rule);border-radius:0;min-height:42px;padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .chip{min-height:36px;padding:0 12px;font-size:14px}
 .chip i{width:12px;height:12px;border-radius:3px;display:inline-block}
@@ -79,6 +84,7 @@ ul.ex{margin:6px 0;padding-left:18px}
 <button id="play" aria-label="Play">▶ Play</button>
 <span id="time">0:00 / 0:00</span>
 <button id="synth" aria-pressed="false" title="Play the transcribed notes with a synth during playback">♪ Transcription: off</button>
+<div class="seg" id="stems" role="group" aria-label="Listen to" hidden><span>Listen to</span><button data-stem="mix" aria-pressed="true">Mix</button><button data-stem="vocals" aria-pressed="false" title="The separated vocal stem">Vocals</button><button data-stem="instrumental" aria-pressed="false" title="The mix with the vocals removed">Instrumental</button></div>
 <label class="file" id="filelab" hidden>Load the audio file<input type="file" id="file" accept="audio/*"></label>
 <div class="chips" id="chips"></div>
 </div>
@@ -98,6 +104,7 @@ ul.ex{margin:6px 0;padding-left:18px}
 {
 const D = __DATA__;
 const AUDIO_SRC = __AUDIO_SRC__;
+const STEMS = __STEMS__;   // {vocals, instrumental} audio URLs, or null
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
@@ -404,9 +411,29 @@ function setT(x){ t = Math.max(0, Math.min(dur, x)); if (hasAudio) au.currentTim
 function seekView(x){ view0 = Math.max(0, Math.min(dur - win, x)); }
 function drawAll(){ drawOv(); drawStaff(); }
 au.addEventListener("loadedmetadata", () => { hasAudio = true; $("filelab").hidden = true; });
-au.addEventListener("error", () => { hasAudio = false; $("filelab").hidden = false; });
+au.addEventListener("error", () => {
+  hasAudio = false;
+  if (stem !== "mix"){ const b = document.querySelector(`#stems [data-stem=${stem}]`); if (b){ b.disabled = true; b.title = "This stem could not be loaded"; } setStem("mix", true); return; }
+  $("filelab").hidden = false;
+});
+let mixSrc = AUDIO_SRC, stem = "mix";
 try { au.src = AUDIO_SRC; } catch(e) { $("filelab").hidden = false; }
-$("file").addEventListener("change", e => { const f = e.target.files[0]; if (f){ au.src = URL.createObjectURL(f); } });
+$("file").addEventListener("change", e => { const f = e.target.files[0]; if (f){ mixSrc = URL.createObjectURL(f); setStem("mix", true); } });
+/* stems: swap the <audio> source and keep the position and play state */
+function setStem(k, force){
+  if (k === stem && !force) return;
+  const src = k === "mix" ? mixSrc : STEMS?.[k]; if (!src) return;
+  const pos = hasAudio ? au.currentTime : t, wasPlaying = !au.paused;
+  stem = k; hasAudio = false;
+  document.querySelectorAll("#stems button").forEach(b => b.setAttribute("aria-pressed", b.dataset.stem === k));
+  au.addEventListener("loadedmetadata", () => { au.currentTime = Math.min(pos, au.duration || pos); if (wasPlaying) au.play().catch(() => {}); }, { once: true });
+  au.src = src;
+}
+if (STEMS && (STEMS.vocals || STEMS.instrumental)){
+  $("stems").hidden = false;
+  document.querySelectorAll("#stems button").forEach(b => { if (b.dataset.stem !== "mix" && !STEMS[b.dataset.stem]) b.disabled = true; });
+  $("stems").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) setStem(b.dataset.stem); });
+}
 $("play").addEventListener("click", async () => {
   if (!hasAudio){ $("filelab").hidden = false; $("file").click(); return; }
   if (au.paused){ au.currentTime = t; try { await au.play(); } catch(e){} } else au.pause();
@@ -429,6 +456,8 @@ const PITCH_PC = {C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8
 au.addEventListener("play", () => { $("play").textContent = "❚❚ Pause"; follow = true; schedT = au.currentTime;
   if (playingBtn){ hush(); clearTimeout(seqTimer); playingBtn.textContent = playingBtn.dataset.label; playingBtn = null; } loop(); });
 au.addEventListener("pause", () => { $("play").textContent = "▶ Play"; hush(); });
+// a new src (stem switch) drops queued "pause" events, so resync the button here
+au.addEventListener("emptied", () => { if (au.paused){ $("play").textContent = "▶ Play"; hush(); } });
 au.addEventListener("seeked", () => { hush(); schedT = au.currentTime; });
 function loop(){
   if (au.paused) return;

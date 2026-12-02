@@ -8,6 +8,7 @@ inlined as base64 (--embed-audio), or loaded by the viewer with a file picker.
 from __future__ import annotations
 
 import base64
+import io
 import json
 import os
 from pathlib import Path
@@ -146,18 +147,33 @@ def build_data(audio, r):
     return data
 
 
-def write_viewer(audio, result, out_path: Path, audio_src=None, embed_audio=False):
+def _mp3_data_url(wav):
+    """Encode a stem as a VBR MP3 data URL (a 44.1 kHz stereo WAV would be ~10 MB per minute)."""
+    import soundfile as sf
+    y, sr = sf.read(str(wav), dtype="float32")
+    buf = io.BytesIO()
+    sf.write(buf, y, sr, format="MP3", compression_level=0.3)
+    return "data:audio/mpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def write_viewer(audio, result, out_path: Path, audio_src=None, embed_audio=False, stems=None):
+    """stems: optional {"vocals": wav path, "instrumental": wav path}; the viewer then offers
+    a Mix / Vocals / Instrumental switch. Embedded as MP3 with embed_audio, else linked relatively."""
     data = build_data(audio, result)
+    rel = lambda f: os.path.relpath(Path(f).resolve(), Path(out_path).resolve().parent)
     if embed_audio:
         b64 = base64.b64encode(Path(audio).read_bytes()).decode()
         src = f"data:audio/mpeg;base64,{b64}"
     elif audio_src is not None:
         src = audio_src
     else:
-        src = os.path.relpath(Path(audio).resolve(), Path(out_path).resolve().parent)
+        src = rel(audio)
+    stem_src = {k: (_mp3_data_url(v) if embed_audio else rel(v))
+                for k, v in (stems or {}).items() if v and Path(v).exists()} or None
     html = TEMPLATE.read_text()
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     html = html.replace("__DATA__", payload).replace("__AUDIO_SRC__", json.dumps(src))
+    html = html.replace("__STEMS__", json.dumps(stem_src))
     html = html.replace("__TITLE__", data["meta"]["title"].replace("<", ""))
     Path(out_path).write_text(html)
     return out_path

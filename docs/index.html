@@ -68,7 +68,7 @@ button:focus-visible{outline:3px solid var(--play);outline-offset:2px}
 <p class="fine">How long it takes: the slow part is vocal separation. With a GPU (WebGPU in Chrome or Edge) a 4-minute song takes a minute or two; on CPU only it can take 5–15 minutes, and the app offers to skip it. Matches are leads, not verdicts: each is compared with random excerpts, and anything below the 95th percentile is shared vocabulary. Code: <a href="https://github.com/xorgol/music-inspiration-sherlock">github.com/xorgol/music-inspiration-sherlock</a>.</p>
 </div></main>
 <section id="result" hidden><div id="bar"><strong id="rtitle"></strong>
-<button id="save">Download this page</button><button id="again">Analyse another file</button></div>
+<button id="dlvoc" hidden>Vocals (WAV)</button><button id="dlinst" hidden>Instrumental (WAV)</button><button id="save">Download this page</button><button id="again">Analyse another file</button></div>
 <iframe id="frame" title="Analysis"></iframe></section>
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -76,7 +76,7 @@ const params = new URLSearchParams(location.search);
 const ORT_BASE = params.get("ort") || "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
 const STEPS = [["corpora", "Load reference corpora"], ["model", "Download the separation model"], ["separate", "Separate the vocals"],
   ["features", "Beats, key and chords"], ["melody", "Transcribe the melody"], ["harmony", "Match chord progressions"], ["melmatch", "Match melodies"]];
-let lastFile = null, lastHtml = null, audioUrl = null;
+let lastFile = null, lastHtml = null, audioUrl = null, stemUrls = null;
 
 function setupSteps(sep){
   $("steps").innerHTML = STEPS.map(([id, n]) => `<li id="s-${id}" class="${!sep && (id === "model" || id === "separate") ? "skip" : ""}"><i class="dot"></i><span><span class="n">${n}</span><span class="d">${!sep && (id === "model" || id === "separate") ? "skipped" : "waiting"}</span></span><span class="bar"><span></span></span></li>`).join("");
@@ -151,7 +151,7 @@ async function analyse(file){
     if (m.type === "progress"){ progress(m.id, m.frac, m.detail); if (m.id !== "separate" || m.frac >= 1) skipButton(false); }
     else if (m.type === "slow") skipButton(true);
     else if (m.type === "error") { fail(m.message); console.error(m.stack); worker.terminate(); }
-    else if (m.type === "done") { worker.terminate(); window.lastResult = m; await show(name, file, m.data); }
+    else if (m.type === "done") { worker.terminate(); window.lastResult = m; await show(name, file, m.data, m.stems); }
   };
   worker.onerror = (e) => fail(e.message || "the analysis worker crashed");
   worker.postMessage({ name, mono: audio.mono, L: sep ? audio.L : null, R: sep ? audio.R : null,
@@ -160,15 +160,18 @@ async function analyse(file){
 }
 
 let template = null;
-async function fill(data, audioSrc){
+async function fill(data, audioSrc, stems = null){
   template ??= await (await fetch("app/viewer_template.html")).text();
   const payload = JSON.stringify(data).replace(/<\//g, "<\\/");
-  return template.split("__DATA__").join(payload).split("__AUDIO_SRC__").join(JSON.stringify(audioSrc)).split("__TITLE__").join(data.meta.title.replace(/</g, ""));
+  return template.split("__DATA__").join(payload).split("__AUDIO_SRC__").join(JSON.stringify(audioSrc)).split("__STEMS__").join(JSON.stringify(stems)).split("__TITLE__").join(data.meta.title.replace(/</g, ""));
 }
-async function show(name, file, data){
+async function show(name, file, data, stems){
   if (audioUrl) URL.revokeObjectURL(audioUrl);
+  if (stemUrls) Object.values(stemUrls).forEach(u => URL.revokeObjectURL(u));
   audioUrl = URL.createObjectURL(file);
-  $("frame").srcdoc = await fill(data, audioUrl);
+  stemUrls = stems ? Object.fromEntries(Object.entries(stems).map(([k, b]) => [k, URL.createObjectURL(new Blob([b], { type: "audio/wav" }))])) : null;
+  $("dlvoc").hidden = $("dlinst").hidden = !stemUrls;
+  $("frame").srcdoc = await fill(data, audioUrl, stemUrls);
   window.lastData = data;
   $("rtitle").textContent = name; $("result").hidden = false; document.title = `${name} · Sherlock`;
 }
@@ -180,6 +183,9 @@ $("save").addEventListener("click", async () => {
   a.download = `${window.lastData.meta.title}.sherlock.html`; document.body.appendChild(a); a.click(); a.remove();
   b.textContent = "Download this page";
 });
+function saveStem(k){ const a = document.createElement("a"); a.href = stemUrls[k]; a.download = `${window.lastData.meta.title}.${k}.wav`; document.body.appendChild(a); a.click(); a.remove(); }
+$("dlvoc").addEventListener("click", () => saveStem("vocals"));
+$("dlinst").addEventListener("click", () => saveStem("instrumental"));
 $("again").addEventListener("click", () => { $("result").hidden = true; $("frame").srcdoc = ""; document.title = "Music Inspiration Sherlock"; $("file").value = ""; });
 $("file").addEventListener("change", e => { const f = e.target.files[0]; if (f) analyse(f); });
 const drop = $("drop");

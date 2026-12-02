@@ -52,7 +52,7 @@ def run(audio: Path, out: Path, top=5, audio_src=None, embed_audio=False):
         f.to_json(p("features.json"))
 
     # 2. separation --------------------------------------------------------
-    voc, inst = out / "vocals.wav", out / "instrumental.wav"
+    voc, inst = p("vocals.wav"), p("instrumental.wav")
     if not voc.exists():
         from .separate import separate_vocals
         separate_vocals(audio, MODEL, voc, inst)
@@ -67,7 +67,7 @@ def run(audio: Path, out: Path, top=5, audio_src=None, embed_audio=False):
         n = min(len(rms), len(v))
         v = v[:n] & (rms[:n] > np.percentile(rms, 40))
         return MM.fix_octaves(M.f0_to_notes(times[:n], f0[:n], v))
-    notes = cached(out / "vocal_notes.pkl", _vocal_notes)
+    notes = cached(p("vocal_notes.pkl"), _vocal_notes)
 
     # 4. rhythm -------------------------------------------------------------
     rhythm = cached(p("rhythm.json"), lambda: R.analyse(inst, f), "json")
@@ -138,7 +138,8 @@ def run(audio: Path, out: Path, top=5, audio_src=None, embed_audio=False):
         "melody_matches": [{"time": phr[0].start, "intervals": t, "best": m[:1]} for phr, t, m in mel],
     }
     from .viewer import write_viewer
-    write_viewer(audio, result, p("viewer.html"), audio_src=audio_src, embed_audio=embed_audio)
+    write_viewer(audio, result, p("viewer.html"), audio_src=audio_src, embed_audio=embed_audio,
+                 stems={"vocals": voc, "instrumental": inst})
     p("analysis.json").write_text(json.dumps(summary, indent=1, default=lambda o: o if not hasattr(o, "item") else o.item()))
     return p("report.md")
 
