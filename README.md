@@ -30,7 +30,9 @@ analysis, rebuild the corpora, get the written report, or batch-process files.
    Voc_FT, which separates voices better; Demucs's vocal stem is discarded.
 4. **Transcription**: harmonic-summation pitch salience on the vocal stem, turned into notes.
    Each pitched instrument stem goes through basic-pitch (Spotify), limited to the instrument's
-   range; the bass is then reduced to a single line. Drums become kick, snare and closed hi-hat
+   range. basic-pitch tends to chop a held note into touching repeats of the same pitch, so those
+   are joined back into one note (a note played again after a real gap stays separate). The bass
+   is then reduced to a single line. Drums become kick, snare and closed hi-hat
    hits from onset peaks in three frequency bands of the drum stem.
 5. **Matching** against reference corpora:
    - *harmony*: ChoCo, ~42k chord annotations (Billboard, Isophonics, iReal Pro, Real Book,

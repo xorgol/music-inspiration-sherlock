@@ -32,6 +32,22 @@ def lowest_line(notes):
     return out
 
 
+def join_repeats(notes, gap=0.015):
+    """basic-pitch splits a held note wherever its onset detector fires again inside it, leaving
+    same-pitch fragments that touch (gap 0 or one 12 ms frame). Join them; a note played again
+    after a real gap stays separate."""
+    out, last = [], {}
+    for n in sorted(notes, key=lambda n: (n[0], n[2])):
+        j = last.get(n[2])
+        if j is not None and n[0] - out[j][1] <= gap:
+            out[j][1] = max(out[j][1], n[1])
+            out[j][3] = max(out[j][3], n[3])
+        else:
+            last[n[2]] = len(out)
+            out.append(list(n))
+    return out
+
+
 def transcribe_pitched(wav: Path, kind: str):
     """-> [[start s, end s, midi, velocity]]"""
     from basic_pitch.inference import predict
@@ -41,7 +57,8 @@ def transcribe_pitched(wav: Path, kind: str):
                            minimum_note_length=127.70, minimum_frequency=lo, maximum_frequency=hi)
     notes = [[round(float(s), 3), round(float(e), 3), int(p), int(round(127 * float(a)))]
              for s, e, p, a, *_ in events]
-    notes = lowest_line(notes) if kind == "bass" else sorted(notes, key=lambda n: (n[0], n[2]))
+    notes = join_repeats(notes)
+    notes = lowest_line(notes) if kind == "bass" else notes
     for n in notes:
         n[3] = max(30, min(127, n[3]))
     return notes

@@ -166,6 +166,19 @@ export function decodeNotes({ note, onset, nFrames }, [minHz, maxHz] = [null, nu
     Math.max(30, Math.min(127, Math.round(127 * amp)))]).sort((x, y) => x[0] - y[0] || x[2] - y[2]);
 }
 
+/** basic-pitch splits a held note wherever its onset detector fires again inside it, leaving
+ *  same-pitch fragments that touch (gap 0 or one 12 ms frame). Join them; a note played again after
+ *  a real gap stays separate. Mirrors instruments.join_repeats. */
+export function joinRepeats(notes, gap = 0.015) {
+  const out = [], last = new Map();
+  for (const n of [...notes].sort((a, b) => a[0] - b[0] || a[2] - b[2])) {
+    const j = last.get(n[2]);
+    if (j !== undefined && n[0] - out[j][1] <= gap + 1e-9) { out[j][1] = Math.max(out[j][1], n[1]); out[j][3] = Math.max(out[j][3], n[3]); }
+    else { last.set(n[2], out.length); out.push([...n]); }
+  }
+  return out;
+}
+
 /** Monophonic reduction for bass: where notes overlap keep the lowest one. */
 export function lowestLine(notes) {
   const out = [];

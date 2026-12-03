@@ -118,7 +118,7 @@ async function run({ name, mono, L, R, options }) {
         if (k === "drums") parts.drums = I.drumOnsets(y).map(([t, n, v]) => [r3(t), n, v]);
         else {
           const act = await I.basicPitchActivations(ort, bp, y, at);
-          const notes = I.decodeNotes(act, I.PITCH_RANGE[k]);
+          const notes = I.joinRepeats(I.decodeNotes(act, I.PITCH_RANGE[k]));
           parts[k] = k === "bass" ? I.lowestLine(notes) : notes;
         }
         await new Promise(r => setTimeout(r, 0));
