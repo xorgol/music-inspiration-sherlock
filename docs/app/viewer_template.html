@@ -28,7 +28,7 @@ button:focus-visible,.file:focus-within{outline:3px solid var(--play);outline-of
 #play{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:104px;justify-content:center}
 .file input{position:absolute;width:1px;height:1px;opacity:0}
 #time{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
-.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
 .seg span{font:500 14px Inter;color:var(--mute);padding:0 10px;display:flex;align-items:center;background:var(--paper)}
 .seg button{border:0;border-left:1px solid var(--rule);border-radius:0;min-height:42px;padding:0 12px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -84,8 +84,9 @@ ul.ex{margin:6px 0;padding-left:18px}
 <button id="play" aria-label="Play">▶ Play</button>
 <span id="time">0:00 / 0:00</span>
 <button id="synth" aria-pressed="false" title="Play the transcribed notes with a synth during playback">♪ Transcription: off</button>
-<div class="seg" id="stems" role="group" aria-label="Listen to" hidden><span>Listen to</span><button data-stem="mix" aria-pressed="true">Mix</button><button data-stem="vocals" aria-pressed="false" title="The separated vocal stem">Vocals</button><button data-stem="instrumental" aria-pressed="false" title="The mix with the vocals removed">Instrumental</button></div>
-<div class="seg" id="stemdl" role="group" aria-label="Download stems" hidden><span>⤓ Download</span><button data-dl="vocals" title="Save the separated vocal stem">Vocals</button><button data-dl="instrumental" title="Save the instrumental stem">Instrumental</button></div>
+<button id="midiexp" title="Save the transcription as a multitrack MIDI file, one instrument per track (vocal melody, bass, guitar, piano, other, drums, chords: whichever were transcribed), with the song's tempo map">⤓ MIDI tracks</button>
+<div class="seg" id="stems" role="group" aria-label="Listen to" hidden><span>Listen to</span><button data-stem="mix" aria-pressed="true">Mix</button><button data-stem="midi" aria-pressed="false" title="Mute the recording and hear only the transcription on the synth">Transcription only</button></div>
+<div class="seg" id="stemdl" role="group" aria-label="Download stems" hidden><span>⤓ Download</span></div>
 <label class="file" id="filelab" hidden>Load the audio file<input type="file" id="file" accept="audio/*"></label>
 <div class="chips" id="chips"></div>
 </div>
@@ -105,7 +106,9 @@ ul.ex{margin:6px 0;padding-left:18px}
 {
 const D = __DATA__;
 const AUDIO_SRC = __AUDIO_SRC__;
-const STEMS = typeof __STEMS__ === "undefined" ? null : __STEMS__;   // {vocals, instrumental} audio URLs, or null
+// {vocals, instrumental} audio URLs, or null. The placeholder must appear exactly once (it is filled with
+// the stems themselves); if a stale app leaves it unfilled, the ReferenceError is caught.
+const STEMS = (() => { try { return __STEMS__; } catch (e) { return null; } })();
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
@@ -352,9 +355,27 @@ function tone(m, when, dur, vel = .22){
   voices.push({g, o, o2, end: a + r + .25});
   voices = voices.filter(v => v.end > c.currentTime);
 }
+let NOISE = null;
+function drum(note, when, vel = .7){      // GM 36 kick, 38 snare, 42 closed hi-hat
+  const c = ac(), a = Math.max(c.currentTime, when), g = c.createGain();
+  let src;
+  if (note === 36){
+    src = c.createOscillator(); src.frequency.setValueAtTime(140, a); src.frequency.exponentialRampToValueAtTime(45, a + .12);
+    g.gain.setValueAtTime(.5 * vel, a); g.gain.exponentialRampToValueAtTime(.001, a + .18); src.connect(g);
+  } else {
+    if (!NOISE){ NOISE = c.createBuffer(1, c.sampleRate / 2, c.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    src = c.createBufferSource(); src.buffer = NOISE; const f = c.createBiquadFilter();
+    f.type = note === 42 ? "highpass" : "bandpass"; f.frequency.value = note === 42 ? 7000 : 1800;
+    const len = note === 42 ? .05 : .12;
+    g.gain.setValueAtTime((note === 42 ? .12 : .3) * vel, a); g.gain.exponentialRampToValueAtTime(.001, a + len); src.connect(f); f.connect(g);
+  }
+  g.connect(master); src.start(a); src.stop(a + .25);
+  voices.push({g, o: src, o2: null, end: a + .25});
+  voices = voices.filter(v => v.end > c.currentTime);
+}
 function hush(){
   if (!AC) return;
-  for (const v of voices){ try { v.g.gain.cancelScheduledValues(0); v.g.gain.setTargetAtTime(0, AC.currentTime, .015); v.o.stop(AC.currentTime + .1); v.o2.stop(AC.currentTime + .1); } catch(e){} }
+  for (const v of voices){ try { v.g.gain.cancelScheduledValues(0); v.g.gain.setTargetAtTime(0, AC.currentTime, .015); v.o.stop(AC.currentTime + .1); v.o2?.stop(AC.currentTime + .1); } catch(e){} }
   voices = [];
 }
 function voicing(root, q){
@@ -400,8 +421,62 @@ function midiFile(events){
   const len = trk.length;
   return new Uint8Array([0x4D,0x54,0x68,0x64,0,0,0,6,0,0,0,1,0x01,0xE0, 0x4D,0x54,0x72,0x6B,(len>>>24)&255,(len>>>16)&255,(len>>>8)&255,len&255, ...trk]);
 }
-function downloadMidi(events, name){
-  const url = URL.createObjectURL(new Blob([midiFile(events)], {type: "audio/midi"}));
+/* Multitrack export for a DAW: format-1 file, one named track + channel + GM program per part, and a
+   tempo map that follows the detected beats (so notes sit on the DAW's grid and bar 1 starts on a downbeat). */
+function midiTracksFile(){
+  const PPQ = 480, M = D.meta, num = [2, 3, 4, 6].includes(+M.group) ? +M.group : 4;
+  const B = (D.beats || []).filter((x, i, a) => !i || x > a[i - 1] + .05);
+  let toBeat, tempi;                                   // tempi: [beat position, seconds per beat]
+  if (B.length >= 4){
+    const d0 = B[1] - B[0], dn = B[B.length - 1] - B[B.length - 2];
+    let pre = B[0] > .05 ? Math.max(1, Math.round(B[0] / d0)) : 0;
+    while ((pre + (M.phase || 0)) % num) pre++;           // first downbeat on a bar line
+    const preDur = pre ? B[0] / pre : d0;
+    toBeat = t => {
+      if (t <= B[0]) return pre ? t / preDur : 0;
+      if (t >= B[B.length - 1]) return pre + B.length - 1 + (t - B[B.length - 1]) / dn;
+      let lo = 0, hi = B.length - 1; while (hi - lo > 1){ const m = (lo + hi) >> 1; if (B[m] <= t) lo = m; else hi = m; }
+      return pre + lo + (t - B[lo]) / (B[lo + 1] - B[lo]);
+    };
+    tempi = (pre ? [[0, preDur]] : []).concat(B.slice(0, -1).map((b, i) => [pre + i, B[i + 1] - b]));
+  } else {
+    const spb = 60 / (M.tempo || 120); toBeat = t => t / spb; tempi = [[0, spb]];
+  }
+  const tick = t => Math.max(0, Math.round(toBeat(t) * PPQ));
+  const vl = n => { const b = [n & 127]; while (n >>= 7) b.unshift((n & 127) | 128); return b; };
+  const txt = (type, str) => { const b = [...new TextEncoder().encode(str)]; return [0xFF, type, ...vl(b.length), ...b]; };
+  const chunk = (id, body) => [...id].map(c => c.charCodeAt(0)).concat([(body.length >>> 24) & 255, (body.length >>> 16) & 255, (body.length >>> 8) & 255, body.length & 255], body);
+  const track = (timed, head) => {                     // timed: [tick, order, ...bytes]; offs sort before ons
+    timed.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const out = [...head]; let last = 0;
+    for (const [t, , ...bytes] of timed){ out.push(...vl(t - last), ...bytes); last = t; }
+    return chunk("MTrk", out.concat(0, 0xFF, 0x2F, 0));
+  };
+  const conductor = track(tempi.map(([b, spb]) => { const us = Math.round(spb * 1e6);
+      return [Math.round(b * PPQ), 0, 0xFF, 0x51, 3, (us >> 16) & 255, (us >> 8) & 255, us & 255]; }),
+    [0, ...txt(3, M.title), 0, 0xFF, 0x58, 4, num, 2, 24, 8]);
+  const part = (name, ch, prog, notes) => {           // notes: [start s, end s, midi, velocity 1-127]
+    const ev = [];
+    for (const [a, e, m, v] of notes){ const on = tick(a), off = Math.max(on + 1, tick(e));
+      ev.push([on, 1, 0x90 | ch, m, v], [off, 0, 0x80 | ch, m, 0]); }
+    return track(ev, [0, ...txt(3, name), 0, 0xC0 | ch, prog]);
+  };
+  const tri = lab => voicing(PITCH_PC[lab.replace(/m$/, "")], lab.endsWith("m") ? "m" : "M");
+  const P = D.parts || {};
+  const parts = [part("Vocal melody (transcribed)", 0, 53, D.notes.map(([a, e, m]) => [a, e, m, 96]))];
+  if (P.bass?.length) parts.push(part("Bass (transcribed)", 2, 33, P.bass));
+  else parts.push(part("Bass (chord roots)", 2, 33, D.chords.map(([a, e, lab]) => [a, e, tri(lab)[0], 90])));
+  if (P.guitar?.length) parts.push(part("Guitar (transcribed)", 4, 25, P.guitar));
+  if (P.piano?.length) parts.push(part("Piano (transcribed)", 5, 0, P.piano));
+  if (P.other?.length) parts.push(part(P.guitar || P.piano ? "Other (transcribed)" : "Other instruments (transcribed)", 6, 88, P.other));
+  if (P.drums?.length) parts.push(part("Drums (GM)", 9, 0, P.drums.map(([a, m, v]) => [a, a + .06, m, v])));
+  parts.push(part("Chords", 1, 48, D.chords.flatMap(([a, e, lab]) => tri(lab).slice(1).map(m => [a, e, m, 70]))));
+  if (!PARTS && D.poly?.length) parts.push(part("Full mix, polyphonic (basic-pitch)", 3, 0, D.poly.map(([a, e, m, v]) => [a, e, m, v || 80])));
+  const head = chunk("MThd", [0, 1, 0, parts.length + 1, PPQ >> 8, PPQ & 255]);
+  return new Uint8Array(head.concat(conductor, ...parts));
+}
+function downloadMidi(events, name, bytes){
+  const url = URL.createObjectURL(new Blob([bytes || midiFile(events)], {type: "audio/midi"}));
   const a = document.createElement("a"); a.href = url; a.download = name.replace(/[^\w.-]+/g, "_") + ".mid";
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
@@ -425,8 +500,7 @@ function setStem(k, force){
   if (k === stem && !force) return;
   const src = k === "mix" ? mixSrc : STEMS?.[k]; if (!src) return;
   const pos = hasAudio ? au.currentTime : t, wasPlaying = !au.paused;
-  stem = k; hasAudio = false;
-  document.querySelectorAll("#stems button").forEach(b => b.setAttribute("aria-pressed", b.dataset.stem === k));
+  stem = k; hasAudio = false; midiOnly = false; au.muted = false; pressListen(k);
   au.addEventListener("loadedmetadata", () => { au.currentTime = Math.min(pos, au.duration || pos); if (wasPlaying) au.play().catch(() => {}); }, { once: true });
   au.src = src;
 }
@@ -435,27 +509,48 @@ function saveStem(k){
   const a = document.createElement("a"); a.href = src; a.download = `${D.meta.title}.${k}.${ext}`.replace(/[\/:*?"<>|]+/g, "_");
   document.body.appendChild(a); a.click(); a.remove();
 }
-if (STEMS && (STEMS.vocals || STEMS.instrumental)){
+const STEM_INFO = { vocals: ["Vocals", "The separated vocal stem"], instrumental: ["Instrumental", "The mix with the vocals removed"],
+  drums: ["Drums", "Drum stem (Demucs)"], bass: ["Bass", "Bass stem (Demucs)"], guitar: ["Guitar", "Guitar stem (Demucs)"],
+  piano: ["Piano", "Piano stem (Demucs)"], other: ["Other", "Everything else (Demucs)"] };
+const stemKeys = Object.keys(STEM_INFO).filter(k => STEMS?.[k]);
+for (const k of stemKeys){
+  const [label, title] = STEM_INFO[k];
+  $("stems").querySelector("[data-stem=midi]").insertAdjacentHTML("beforebegin", `<button data-stem="${k}" aria-pressed="false" title="${title}">${label}</button>`);
+  $("stemdl").insertAdjacentHTML("beforeend", `<button data-dl="${k}" title="Save the ${label.toLowerCase()} stem">${label}</button>`);
+}
+let midiOnly = false;                    // "Transcription only": recording muted (it stays the clock), synth on
+function pressListen(k){ document.querySelectorAll("#stems button").forEach(b => b.setAttribute("aria-pressed", b.dataset.stem === k)); }
+function setListen(k){
+  if (k === "midi"){ midiOnly = true; au.muted = true; if (!synthMode) setSynth(PARTS ? 3 : 2); pressListen(k); return; }
+  if (k === stem){ midiOnly = false; au.muted = false; pressListen(k); } else setStem(k);
+}
+$("stems").hidden = false;
+$("stems").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) setListen(b.dataset.stem); });
+if (stemKeys.length){
   $("stemdl").hidden = false;
-  document.querySelectorAll("#stemdl button").forEach(b => { if (!STEMS[b.dataset.dl]) b.disabled = true; });
   $("stemdl").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) saveStem(b.dataset.dl); });
-  $("stems").hidden = false;
-  document.querySelectorAll("#stems button").forEach(b => { if (b.dataset.stem !== "mix" && !STEMS[b.dataset.stem]) b.disabled = true; });
-  $("stems").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) setStem(b.dataset.stem); });
 }
 $("play").addEventListener("click", async () => {
   if (!hasAudio){ $("filelab").hidden = false; $("file").click(); return; }
   if (au.paused){ au.currentTime = t; try { await au.play(); } catch(e){} } else au.pause();
 });
-let synthMode = 0, schedT = 0;            // 0 off, 1 melody, 2 melody + chords
-const SYN = ["♪ Transcription: off", "♪ Transcription: melody", "♪ Transcription: melody + chords"];
-$("synth").addEventListener("click", () => { synthMode = (synthMode + 1) % 3; $("synth").textContent = SYN[synthMode];
-  $("synth").setAttribute("aria-pressed", synthMode > 0); hush(); schedT = au.currentTime; if (synthMode) ac(); });
+let synthMode = 0, schedT = 0;            // 0 off, 1 melody, 2 melody + chords, 3 all instrument parts
+const PARTS = D.parts && Object.keys(D.parts).some(k => D.parts[k]?.length) ? D.parts : null;
+const SYN = ["♪ Transcription: off", "♪ Transcription: melody", "♪ Transcription: melody + chords", "♪ Transcription: all parts"];
+const PART_VOL = { bass: .2, guitar: .11, piano: .11, other: .08 };
+function setSynth(n){ synthMode = n; $("synth").textContent = SYN[n]; $("synth").setAttribute("aria-pressed", n > 0);
+  hush(); schedT = au.currentTime; if (n) ac(); }
+$("synth").addEventListener("click", () => setSynth((synthMode + 1) % (PARTS ? 4 : 3)));
+$("midiexp").addEventListener("click", () => downloadMidi(null, `${M.title}.transcription`, midiTracksFile()));
 function schedule(){
   if (!synthMode || au.paused) return;
   const now = au.currentTime, ahead = now + .3, c = ac();
   if (schedT > ahead || now - schedT > 1) schedT = now;          // after a seek
   for (const [a, e, m] of D.notes) if (a >= schedT && a < ahead) tone(m, c.currentTime + (a - now), e - a, .2);
+  if (synthMode === 3 && PARTS){
+    for (const k of ["bass", "guitar", "piano", "other"]) for (const [a, e, m, v] of PARTS[k] || []) if (a >= schedT && a < ahead) tone(m, c.currentTime + (a - now), e - a, PART_VOL[k] * (v || 90) / 100);
+    for (const [a, m, v] of PARTS.drums || []) if (a >= schedT && a < ahead) drum(m, c.currentTime + (a - now), v / 127);
+  }
   if (synthMode === 2) for (const [a, e, lab] of D.chords) if (a >= schedT && a < ahead){
     const root = PITCH_PC[lab.replace(/m$/, "")]; voicing(root, lab.endsWith("m") ? "m" : "M").forEach((m, k) => tone(m, c.currentTime + (a - now), e - a, k ? .07 : .11));
   }

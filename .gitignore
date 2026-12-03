@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 # audio & large derived data (regenerable)
 *.mp3
+!docs/demo/*/*.mp3
 data/*.wav
 out/*.wav
 out/*.pkl

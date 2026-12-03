@@ -32,6 +32,16 @@ def _peaks(path, n=2400):
     return [[round(float(a) / m, 3), round(float(b) / m, 3)] for a, b in zip(Y.min(1), Y.max(1))]
 
 
+def _poly_notes(mid):
+    """basic-pitch's polyphonic transcription of the full mix, for the multitrack MIDI export."""
+    if not mid or not Path(mid).exists():
+        return []
+    import pretty_midi
+    notes = [n for i in pretty_midi.PrettyMIDI(str(mid)).instruments if not i.is_drum for n in i.notes]
+    return [[round(n.start, 3), round(n.end, 3), int(n.pitch), int(n.velocity)]
+            for n in sorted(notes, key=lambda n: (n.start, n.pitch))]
+
+
 def _pct(x, dist):
     return round(float((np.asarray(dist) < x).mean() * 100))
 
@@ -134,6 +144,8 @@ def build_data(audio, r):
             "key": key_name(r["tonic"], mode), "tonic": r["tonic"], "mode": mode,
             "rel_major": rel, "tempo": round(f.tempo, 1), "group": ph["meter_from_harmonic_rhythm"],
             "groove": ph["groove_templates"][0][1] if ph["groove_templates"] else "",
+            "phase": int(ph.get("meter_phase", 0)),
+            "stems": int(r.get("n_stems") or 0),
             "n_songs": r["n_songs"], "n_tunes": r["n_tunes"],
             "null_h": [round(float(np.percentile(null_h, q)), 1) for q in (50, 95)],
             "null_m": [round(float(np.percentile(null_m, q)), 1) for q in (50, 99)],
@@ -141,35 +153,58 @@ def build_data(audio, r):
         "peaks": _peaks(audio),
         "notes": [[round(n.start, 3), round(n.end, 3), int(n.pitch)] for n in r["notes"]],
         "chords": [[round(s, 2), round(e, 2), PITCHES[rt] + ("m" if q == "m" else "")] for rt, q, s, e in clean],
+        "beats": [round(float(b), 3) for b in f.beat_times],
+        "poly": _poly_notes(r.get("poly_mid")),
+        "parts": r.get("parts") or {},
         "blocks": r["blocks"],
         "findings": findings,
     }
     return data
 
 
-def _mp3_data_url(wav):
-    """Encode a stem as a VBR MP3 data URL (a 44.1 kHz stereo WAV would be ~10 MB per minute)."""
+def _mp3_bytes(wav):
+    """Encode a stem as VBR MP3 (a 44.1 kHz stereo WAV would be ~10 MB per minute)."""
     import soundfile as sf
     y, sr = sf.read(str(wav), dtype="float32")
     buf = io.BytesIO()
     sf.write(buf, y, sr, format="MP3", compression_level=0.3)
-    return "data:audio/mpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    return buf.getvalue()
 
 
-def write_viewer(audio, result, out_path: Path, audio_src=None, embed_audio=False, stems=None):
-    """stems: optional {"vocals": wav path, "instrumental": wav path}; the viewer then offers
-    a Mix / Vocals / Instrumental switch. Embedded as MP3 with embed_audio, else linked relatively."""
+def _mp3_data_url(wav):
+    return "data:audio/mpeg;base64," + base64.b64encode(_mp3_bytes(wav)).decode()
+
+
+STEM_ORDER = ("vocals", "instrumental", "drums", "bass", "guitar", "piano", "other")
+
+
+def write_viewer(audio, result, out_path: Path, audio_src=None, embed_audio=False, stems=None, audio_dir=None):
+    """stems: optional {name: wav path} (vocals, instrumental, drums, bass, guitar, piano, other); the
+    viewer offers a Listen to / Download button for each. Audio is embedded (embed_audio: stems as MP3),
+    written as MP3 files into audio_dir and linked, or else linked where it is."""
     data = build_data(audio, result)
-    rel = lambda f: os.path.relpath(Path(f).resolve(), Path(out_path).resolve().parent)
+    out_dir = Path(out_path).resolve().parent
+    rel = lambda f: os.path.relpath(Path(f).resolve(), out_dir)
+    stems = {k: Path(stems[k]) for k in STEM_ORDER if stems and stems.get(k) and Path(stems[k]).exists()}
+    title = data["meta"]["title"]
     if embed_audio:
         b64 = base64.b64encode(Path(audio).read_bytes()).decode()
         src = f"data:audio/mpeg;base64,{b64}"
-    elif audio_src is not None:
-        src = audio_src
+        stem_src = {k: _mp3_data_url(v) for k, v in stems.items()}
+    elif audio_dir is not None:
+        d = Path(audio_dir); d.mkdir(parents=True, exist_ok=True)
+        mix = d / f"{title}.mix{Path(audio).suffix.lower()}"
+        mix.write_bytes(Path(audio).read_bytes())
+        src, stem_src = rel(mix), {}
+        for k, v in stems.items():
+            f = d / f"{title}.{k}.mp3"
+            if not f.exists() or f.stat().st_mtime < v.stat().st_mtime:
+                f.write_bytes(_mp3_bytes(v))
+            stem_src[k] = rel(f)
     else:
-        src = rel(audio)
-    stem_src = {k: (_mp3_data_url(v) if embed_audio else rel(v))
-                for k, v in (stems or {}).items() if v and Path(v).exists()} or None
+        src = audio_src if audio_src is not None else rel(audio)
+        stem_src = {k: rel(v) for k, v in stems.items()}
+    stem_src = stem_src or None
     html = TEMPLATE.read_text()
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     html = html.replace("__DATA__", payload).replace("__AUDIO_SRC__", json.dumps(src))

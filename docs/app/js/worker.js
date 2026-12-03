@@ -3,6 +3,7 @@ import * as F from "./features.js";
 import * as X from "./match.js";
 import { resample, percentile, median } from "./dsp.js";
 import { fetchWithProgress, makeSession, separate } from "./separate.js";
+import * as I from "./instruments.js";
 
 const post = (type, payload, transfer = []) => self.postMessage({ type, ...payload }, transfer);
 
@@ -19,7 +20,16 @@ function wav16(chL, chR, sr) {
 }
 const step = (id, frac, detail = "") => post("progress", { id, frac, detail });
 
-let corpora = null;
+let corpora = null, ortMod = null;
+async function loadOrt(base) {
+  if (ortMod) return ortMod;
+  ortMod = await import(base + "ort.webgpu.min.mjs");
+  ortMod.env.wasm.wasmPaths = base;
+  ortMod.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(8, navigator.hardwareConcurrency || 2)) : 1;
+  return ortMod;
+}
+const where = (providers, ort) => providers[0] === "webgpu" ? "GPU (WebGPU)"
+  : `CPU (WebAssembly, ${ort.env.wasm.numThreads} thread${ort.env.wasm.numThreads > 1 ? "s" : ""})`;
 async function loadCorpora(base) {
   if (corpora) return corpora;
   step("corpora", 0, "downloading");
@@ -46,12 +56,10 @@ async function run({ name, mono, L, R, options }) {
     step("model", 0, "downloading 67 MB (once; cached afterwards)");
     const bytes = await fetchWithProgress(options.modelUrl, (f, d) => step("model", f, d));
     step("model", 1, "loading runtime");
-    const ort = await import(options.ortBase + "ort.webgpu.min.mjs");
-    ort.env.wasm.wasmPaths = options.ortBase;
-    ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(8, navigator.hardwareConcurrency || 2)) : 1;
+    const ort = await loadOrt(options.ortBase);
     const s = await makeSession(ort, bytes, options.ep); providers = s.providers;
     step("model", 1, "ready");
-    step("separate", 0, `running on ${providers[0] === "webgpu" ? "GPU (WebGPU)" : `CPU (WebAssembly, ${ort.env.wasm.numThreads} thread${ort.env.wasm.numThreads > 1 ? "s" : ""})`}`);
+    step("separate", 0, `running on ${where(providers, ort)}`);
     let warned = false;
     const t1 = performance.now();
     const sepRes = await separate(ort, s.session, L, R, (f, d) => {
@@ -70,6 +78,53 @@ async function run({ name, mono, L, R, options }) {
       inst = new Float32Array(mono.length);
       for (let i = 0; i < mono.length; i++) inst[i] = mono[i] - (voc[i] || 0);
       step("separate", 1, `done in ${Math.round((performance.now() - t1) / 1000)} s`);
+    }
+    await s.session.release?.();
+  }
+
+  // 1b. instrument separation (opt-in) + per-instrument transcription -------
+  let parts = {}, nStems = 0;
+  if (options.instruments && L) {
+    skipRequested = false;
+    step("instmodel", 0, "downloading 285 MB (once; cached afterwards)");
+    let bytes = await fetchWithProgress(options.demucsUrl, (f, d) => step("instmodel", f, d));
+    step("instmodel", 1, "loading runtime");
+    const ort = await loadOrt(options.ortBase);
+    const s = await makeSession(ort, bytes, options.ep); bytes = null;
+    providers = providers || s.providers;
+    step("instmodel", 1, "ready");
+    step("instseparate", 0, `${options.nStems} stems, running on ${where(s.providers, ort)}`);
+    let warned = false;
+    const t1 = performance.now();
+    const res = await I.separateInstruments(ort, s.session, L, R, options.nStems, (f, d) => {
+      step("instseparate", f, d);
+      const total = (performance.now() - t1) / 1000 / Math.max(f, 1e-6);
+      if (!warned && f > 0 && total > 180) { warned = true; post("slow", { step: "instseparate", estimate: total }); }
+    }, () => skipRequested);
+    await s.session.release?.();
+    if (!res) { step("instseparate", 1, "skipped"); step("insttranscribe", 1, "skipped"); }
+    else {
+      step("instseparate", 1, `done in ${Math.round((performance.now() - t1) / 1000)} s`);
+      nStems = options.nStems;
+      stems = { ...(stems || {}), ...res };
+      // basic-pitch is small and runs fastest on WebAssembly
+      const bpBytes = await fetchWithProgress(options.basicPitchUrl, () => {});
+      const bp = await ort.InferenceSession.create(bpBytes, { executionProviders: ["wasm"] });
+      const keys = Object.keys(res);
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i], at = f => step("insttranscribe", (i + f) / keys.length, k);
+        at(0);
+        const y = I.wavToMono22k(res[k]);
+        if (k === "drums") parts.drums = I.drumOnsets(y).map(([t, n, v]) => [r3(t), n, v]);
+        else {
+          const act = await I.basicPitchActivations(ort, bp, y, at);
+          const notes = I.decodeNotes(act, I.PITCH_RANGE[k]);
+          parts[k] = k === "bass" ? I.lowestLine(notes) : notes;
+        }
+        await new Promise(r => setTimeout(r, 0));
+      }
+      await bp.release?.();
+      step("insttranscribe", 1, keys.map(k => `${k} ${parts[k].length}`).join(" · "));
     }
   }
 
@@ -180,18 +235,20 @@ async function run({ name, mono, L, R, options }) {
   const data = {
     meta: { title: name, duration: r2(duration), key: keyName(tonic, mode), tonic, mode, rel_major: rel,
       tempo: Math.round(tempo * 10) / 10, group: rhythm.meter_from_harmonic_rhythm,
-      groove: rhythm.groove_templates[0]?.[1] || "", n_songs: C.harmony.N, n_tunes: C.melody.N,
+      groove: rhythm.groove_templates[0]?.[1] || "", phase: rhythm.meter_phase || 0, n_songs: C.harmony.N, n_tunes: C.melody.N,
       null_h: [50, 95].map(q => Math.round(percentile(nullH, q) * 10) / 10),
       null_m: [50, 99].map(q => Math.round(percentile(nullM, q) * 10) / 10),
-      separated: !!voc, providers, seconds: Math.round((performance.now() - t0) / 1000) },
+      separated: !!voc, stems: nStems, providers, seconds: Math.round((performance.now() - t0) / 1000) },
     peaks: F.peaks(mono),
     notes: notes.map(n => [r3(n.start), r3(n.end), n.pitch]),
     chords: clean.map(([rt, q, s, e]) => [r2(s), r2(e), X.PITCHES[rt] + (q === "m" ? "m" : "")]),
+    beats: beatTimes.map(r3),
+    parts,
     blocks, findings,
   };
   const summary = { key: data.meta.key, tempo, rhythm, loops: loops.map(({ loop, ...l }) => l), whole, hooks,
     raw_chords: chords.map(c => [r2(c.start), r2(c.end), c.label]), n_notes: notes.length };
-  post("done", { data, summary, stems }, stems ? [stems.vocals, stems.instrumental] : []);
+  post("done", { data, summary, stems }, stems ? Object.values(stems) : []);
 }
 
 let skipRequested = false;

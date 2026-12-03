@@ -8,6 +8,7 @@
                             excerpts, used to calibrate harmonic matches
   docs/app/viewer_template.html  copy of the viewer page template
   docs/models/UVR-MDX-NET-Voc_FT.onnx  vocal-separation model (served same-origin)
+  docs/models/basic-pitch-nmp.onnx     basic-pitch model, from the installed basic-pitch package
 
 Run after scripts/fetch_corpora.sh:  python3 scripts/build_web.py
 """
@@ -80,6 +81,14 @@ def main(n_null=240):
     model = ROOT / "models" / "UVR-MDX-NET-Voc_FT.onnx"
     if model.exists():
         shutil.copy(model, out / "models" / model.name)
+    try:
+        import basic_pitch
+        bp = Path(basic_pitch.__file__).parent / "saved_models" / "icassp_2022" / "nmp.onnx"
+        if bp.exists():
+            (out / "models").mkdir(exist_ok=True)
+            shutil.copy(bp, out / "models" / "basic-pitch-nmp.onnx")
+    except ImportError:
+        print("basic-pitch not installed: docs/models/basic-pitch-nmp.onnx not updated")
 
 
 if __name__ == "__main__":

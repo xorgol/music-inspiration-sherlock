@@ -22,6 +22,8 @@ from . import structure as S
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = ROOT / "models" / "UVR-MDX-NET-Voc_FT.onnx"
+DEMUCS = ROOT / "models" / "htdemucs_6s.onnx"
+INSTRUMENTS = ("drums", "bass", "guitar", "piano", "other")
 
 
 def fmt_t(s):
@@ -39,7 +41,50 @@ def cached(path: Path, fn, kind="pickle"):
     return obj
 
 
-def run(audio: Path, out: Path, top=5, audio_src=None, embed_audio=False):
+def instrument_parts(audio: Path, p, n_stems: int):
+    """Separate drums / bass / (guitar / piano /) other with Demucs and transcribe each stem.
+    Cached: the six raw Demucs stems as <song>.<source>.wav, the transcriptions as JSON."""
+    if not n_stems:
+        return {}, {}
+    import librosa
+    import soundfile as sf
+    from .separate import DEMUCS_SOURCES, separate_instruments, instrument_stems
+    from . import instruments as I
+    raw_paths = {s: p(f"{s}.wav") for s in ("drums", "bass", "guitar", "piano", "other")}
+    if not all(f.exists() for f in raw_paths.values()):
+        if not DEMUCS.exists():
+            raise SystemExit(f"Missing {DEMUCS}: run ./scripts/fetch_corpora.sh, or use --stems 0")
+        mix, _ = librosa.load(str(audio), sr=44100, mono=False)
+        mix = np.stack([mix, mix]) if mix.ndim == 1 else mix
+        print("separating instruments (Demucs htdemucs_6s)...")
+        raw = separate_instruments(mix.astype(np.float32), DEMUCS,
+                                   progress=lambda f: print(f"\r  {f * 100:4.0f}%", end="", flush=True))
+        print()
+        for s, f in raw_paths.items():
+            sf.write(f, raw[s].T, 44100)
+    files = dict(raw_paths)
+    if n_stems == 4:
+        merged = p("other4.wav")
+        if not merged.exists():
+            raw = {s: sf.read(str(f), dtype="float32")[0].T for s, f in raw_paths.items() if s in ("guitar", "piano", "other")}
+            sf.write(merged, sum(raw.values()).T, 44100)
+        files = {"drums": raw_paths["drums"], "bass": raw_paths["bass"], "other": merged}
+
+    def _transcribe():
+        parts = {}
+        for s, f in files.items():
+            if s == "drums":
+                y, _ = librosa.load(str(f), sr=I.DRUM_SR, mono=True)
+                parts["drums"] = I.drum_onsets(y)
+            else:
+                parts[s] = I.transcribe_pitched(f, s)
+            print(f"  {s}: {len(parts[s])} notes")
+        return parts
+    parts = cached(p(f"parts{n_stems}.json"), _transcribe, "json")
+    return files, parts
+
+
+def run(audio: Path, out: Path, top=5, audio_src=None, embed_audio=False, n_stems=6, audio_dir=None, viewer=None):
     out.mkdir(parents=True, exist_ok=True)
     stem = audio.stem
     p = lambda suffix: out / f"{stem}.{suffix}"
@@ -56,6 +101,9 @@ def run(audio: Path, out: Path, top=5, audio_src=None, embed_audio=False):
     if not voc.exists():
         from .separate import separate_vocals
         separate_vocals(audio, MODEL, voc, inst)
+
+    # 2b. instruments --------------------------------------------------------
+    inst_files, parts = instrument_parts(audio, p, n_stems)
 
     # 3. vocal melody -------------------------------------------------------
     def _vocal_notes():
@@ -127,7 +175,8 @@ def run(audio: Path, out: Path, top=5, audio_src=None, embed_audio=False):
     result = dict(features=f, tonic=tonic, mode=mode, rhythm=rhythm, blocks=blocks, hooks=hooks,
                   loops=loops, block_h=block_h, whole=whole, null_h=null_h, mel=mel, null_m=null_m,
                   rn=rn, names=names, n_tunes=midx.N, n_songs=hidx.N, clean=clean)
-    result.update(notes=notes, phrases=ph, itv=itv, midx=midx, hidx=hidx, rel=rel)
+    result.update(notes=notes, phrases=ph, itv=itv, midx=midx, hidx=hidx, rel=rel, poly_mid=p("transcription.mid"),
+                  parts=parts, n_stems=n_stems if parts else 0)
     report = render(audio, result)
     p("report.md").write_text(report)
     summary = {
@@ -138,8 +187,8 @@ def run(audio: Path, out: Path, top=5, audio_src=None, embed_audio=False):
         "melody_matches": [{"time": phr[0].start, "intervals": t, "best": m[:1]} for phr, t, m in mel],
     }
     from .viewer import write_viewer
-    write_viewer(audio, result, p("viewer.html"), audio_src=audio_src, embed_audio=embed_audio,
-                 stems={"vocals": voc, "instrumental": inst})
+    write_viewer(audio, result, Path(viewer) if viewer else p("viewer.html"), audio_src=audio_src, embed_audio=embed_audio,
+                 stems={"vocals": voc, "instrumental": inst, **inst_files}, audio_dir=audio_dir)
     p("analysis.json").write_text(json.dumps(summary, indent=1, default=lambda o: o if not hasattr(o, "item") else o.item()))
     return p("report.md")
 
@@ -266,9 +315,16 @@ def main():
     ap.add_argument("audio", type=Path)
     ap.add_argument("--out", type=Path, default=ROOT / "out")
     ap.add_argument("--embed-audio", action="store_true",
-                    help="inline the audio in the viewer page (large, but fully self-contained)")
+                    help="inline the audio and stems in the viewer page (large, but fully self-contained)")
+    ap.add_argument("--audio-dir", type=Path,
+                    help="write the mix and stems as MP3 files into this folder and link them from the viewer")
+    ap.add_argument("--stems", type=int, choices=(0, 4, 6), default=6,
+                    help="instrument separation: 6 = drums, bass, guitar, piano, other; 4 = guitar and piano "
+                         "folded into other; 0 = vocals/instrumental only (default 6)")
+    ap.add_argument("--viewer", type=Path,
+                    help="where to write the viewer page (default: <out>/<song>.viewer.html)")
     a = ap.parse_args()
-    print(run(a.audio, a.out, embed_audio=a.embed_audio))
+    print(run(a.audio, a.out, embed_audio=a.embed_audio, n_stems=a.stems, audio_dir=a.audio_dir, viewer=a.viewer))
 
 
 if __name__ == "__main__":

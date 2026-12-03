@@ -10,18 +10,25 @@ export async function fetchWithProgress(url, onProgress, cacheName = "sherlock-m
   try { cache = await caches.open(cacheName); const hit = await cache.match(url); if (hit) { onProgress?.(1, "cached"); return await hit.arrayBuffer(); } } catch (e) { cache = null; }
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not download ${url} (${res.status})`);
-  const total = +res.headers.get("Content-Length") || 0, reader = res.body.getReader(), parts = [];
-  let got = 0;
+  // one copy in memory: fill a preallocated buffer while a tee of the stream goes into the cache
+  const total = +res.headers.get("Content-Length") || 0;
+  let body = res.body, stored = null;
+  if (cache && total) {
+    const [a, b] = body.tee(); body = a;
+    stored = cache.put(url, new Response(b, { headers: { "Content-Type": "application/octet-stream", "Content-Length": String(total) } })).catch(() => {});
+  }
+  const reader = body.getReader();
+  let buf = new Uint8Array(total || 1 << 20), got = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    parts.push(value); got += value.length;
-    onProgress?.(total ? got / total : 0, `${(got / 1e6).toFixed(0)} MB`);
+    if (got + value.length > buf.length) { const b2 = new Uint8Array(Math.max(buf.length * 2, got + value.length)); b2.set(buf.subarray(0, got)); buf = b2; }
+    buf.set(value, got); got += value.length;
+    onProgress?.(total ? got / total : 0, `${(got / 1e6).toFixed(0)}${total ? ` of ${(total / 1e6).toFixed(0)}` : ""} MB`);
   }
-  const buf = new Uint8Array(got); let o = 0;
-  for (const p of parts) { buf.set(p, o); o += p.length; }
-  try { await cache?.put(url, new Response(buf.slice().buffer, { headers: { "Content-Type": "application/octet-stream" } })); } catch (e) {}
-  return buf.buffer;
+  if (stored) await stored;
+  else if (cache) try { await cache.put(url, new Response(buf.slice(0, got), { headers: { "Content-Type": "application/octet-stream" } })); } catch (e) {}
+  return got === buf.length ? buf.buffer : buf.slice(0, got).buffer;
 }
 
 export async function makeSession(ort, modelBytes, prefer = "auto") {

@@ -27,6 +27,8 @@ a{color:var(--har)}
 .opts{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:16px 0 0;color:var(--mute);font-size:15px}
 .opts label{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;color:var(--ink)}
 .opts input{width:20px;height:20px;accent-color:var(--har)}
+.opts select{font:inherit;min-height:36px;padding:2px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink)}
+.opts .sub{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 #steps{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px}
 #steps li{display:grid;grid-template-columns:22px minmax(0,1fr) 120px;gap:12px;align-items:center;padding:10px 14px;background:var(--paper);border:1px solid var(--rule);border-radius:10px}
 #steps .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--rule)}
@@ -61,6 +63,9 @@ button:focus-visible{outline:3px solid var(--play);outline-offset:2px}
 <b>Drop an audio file here</b><span>or click to choose one: MP3, WAV, FLAC, OGG or M4A</span></label>
 <div class="opts">
 <label><input type="checkbox" id="sep" checked> Separate the vocals first (much better melody; downloads a 67 MB model once)</label>
+<span class="sub"><label><input type="checkbox" id="inst"> Also separate the instruments into</label>
+<select id="nstems" aria-label="Number of stems"><option value="6">6 stems: drums, bass, guitar, piano, other</option><option value="4">4 stems: drums, bass, other</option></select>
+<span>and transcribe each one (downloads a 285 MB model once; best with a GPU)</span></span>
 <span>Or try the <a href="demo/valli-ombra.html">example analysis</a>.</span>
 </div>
 <ol id="steps" hidden></ol>
@@ -73,13 +78,17 @@ button:focus-visible{outline:3px solid var(--play);outline-offset:2px}
 <script type="module">
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const ORT_BASE = params.get("ort") || "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+const ORT_BASE = params.get("ort") || "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+// Demucs htdemucs_6s (MIT), ONNX export by kramp; too big for GitHub Pages, so pinned on Hugging Face
+const DEMUCS_URL = "https://huggingface.co/kramp/htdemucs-6s-webgpu-onnx/resolve/0c850a01007f48d94900b21b49a0d0ae1a17239f/htdemucs_6s.onnx";
 const STEPS = [["corpora", "Load reference corpora"], ["model", "Download the separation model"], ["separate", "Separate the vocals"],
+  ["instmodel", "Download the instrument model"], ["instseparate", "Separate the instruments"], ["insttranscribe", "Transcribe the instruments"],
   ["features", "Beats, key and chords"], ["melody", "Transcribe the melody"], ["harmony", "Match chord progressions"], ["melmatch", "Match melodies"]];
 let lastFile = null, lastHtml = null, audioUrl = null, stemUrls = null;
 
-function setupSteps(sep){
-  $("steps").innerHTML = STEPS.map(([id, n]) => `<li id="s-${id}" class="${!sep && (id === "model" || id === "separate") ? "skip" : ""}"><i class="dot"></i><span><span class="n">${n}</span><span class="d">${!sep && (id === "model" || id === "separate") ? "skipped" : "waiting"}</span></span><span class="bar"><span></span></span></li>`).join("");
+function setupSteps(sep, inst){
+  const off = id => (!sep && (id === "model" || id === "separate")) || (!inst && id.startsWith("inst"));
+  $("steps").innerHTML = STEPS.filter(([id]) => inst || !id.startsWith("inst")).map(([id, n]) => `<li id="s-${id}" class="${off(id) ? "skip" : ""}"><i class="dot"></i><span><span class="n">${n}</span><span class="d">${off(id) ? "skipped" : "waiting"}</span></span><span class="bar"><span></span></span></li>`).join("");
   $("steps").hidden = false; $("err").hidden = true;
 }
 function progress(id, frac, detail){
@@ -91,13 +100,14 @@ function progress(id, frac, detail){
   if (detail) li.querySelector(".d").textContent = detail;
 }
 let currentWorker = null;
-function skipButton(show){
-  const li = $("s-separate"); if (!li) return;
+function skipButton(show, id = "separate"){
+  if (!show) { document.querySelectorAll("#steps li button.skipb").forEach(b => b.remove()); return; }
+  const li = $("s-" + id); if (!li) return;
   let b = li.querySelector("button");
-  if (show && !b){ b = document.createElement("button"); b.textContent = "Skip, use the full mix"; b.style.marginTop = "6px";
+  if (!b){ b = document.createElement("button"); b.className = "skipb";
+    b.textContent = id === "separate" ? "Skip, use the full mix" : "Skip the instruments"; b.style.marginTop = "6px";
     b.addEventListener("click", () => { currentWorker?.postMessage({ type: "skipSeparation" }); b.remove(); });
     li.querySelector(".d").after(b); }
-  if (!show && b) b.remove();
 }
 function fail(msg){ const e = $("err"); e.hidden = false; e.textContent = `Something went wrong: ${msg}`; document.querySelectorAll("#steps li.run").forEach(l => l.classList.remove("run")); }
 
@@ -136,8 +146,9 @@ async function decode(file){
 }
 
 async function analyse(file){
-  lastFile = file; const sep = $("sep").checked;
-  setupSteps(sep);
+  lastFile = file; const sep = $("sep").checked, inst = $("inst").checked, nStems = +$("nstems").value;
+  const stereo = sep || inst;
+  setupSteps(sep, inst);
   progress("corpora", 0, "decoding audio");
   let audio;
   try { audio = await decode(file); }
@@ -148,15 +159,17 @@ async function analyse(file){
   const name = file.name.replace(/\.[^.]+$/, "");
   worker.onmessage = async (e) => {
     const m = e.data;
-    if (m.type === "progress"){ progress(m.id, m.frac, m.detail); if (m.id !== "separate" || m.frac >= 1) skipButton(false); }
-    else if (m.type === "slow") skipButton(true);
+    if (m.type === "progress"){ progress(m.id, m.frac, m.detail); if (!["separate", "instseparate"].includes(m.id) || m.frac >= 1) skipButton(false); }
+    else if (m.type === "slow") skipButton(true, m.step || "separate");
     else if (m.type === "error") { fail(m.message); console.error(m.stack); worker.terminate(); }
     else if (m.type === "done") { worker.terminate(); window.lastResult = m; await show(name, file, m.data, m.stems); }
   };
   worker.onerror = (e) => fail(e.message || "the analysis worker crashed");
-  worker.postMessage({ name, mono: audio.mono, L: sep ? audio.L : null, R: sep ? audio.R : null,
-    options: { separate: sep, dataBase: new URL("data/", location.href).href, modelUrl: new URL("models/UVR-MDX-NET-Voc_FT.onnx", location.href).href, ortBase: ORT_BASE, ep: params.get("ep") || "auto" } },
-    [audio.mono.buffer, ...(sep ? [audio.L.buffer, audio.R.buffer] : [])]);
+  worker.postMessage({ name, mono: audio.mono, L: stereo ? audio.L : null, R: stereo ? audio.R : null,
+    options: { separate: sep, instruments: inst, nStems, dataBase: new URL("data/", location.href).href,
+      modelUrl: new URL("models/UVR-MDX-NET-Voc_FT.onnx", location.href).href, demucsUrl: params.get("demucs") || DEMUCS_URL,
+      basicPitchUrl: new URL("models/basic-pitch-nmp.onnx", location.href).href, ortBase: ORT_BASE, ep: params.get("ep") || "auto" } },
+    [audio.mono.buffer, ...(stereo ? [audio.L.buffer, audio.R.buffer] : [])]);
 }
 
 let template = null;
